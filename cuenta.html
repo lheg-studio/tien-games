@@ -87,7 +87,7 @@ function vivo(user){
 cargar(user);clearInterval(timer);timer=setInterval(function(){cargar(user)},10000);
 try{if(chan)db.removeChannel(chan);chan=db.channel("mis-pedidos").on("postgres_changes",{event:"*",schema:"public",table:"pedidos",filter:"usuario_id=eq."+user.id},function(){cargar(user)}).subscribe()}catch(e){}
 document.addEventListener("visibilitychange",function(){if(!document.hidden)cargar(user)})}
-function showMe(user){
+function showMe(user){try{localStorage.setItem("tg_cuenta","1")}catch(e){}
 $("auth").classList.add("hidden");$("me").classList.remove("hidden");
 $("hi").textContent="¡Hola, "+nombre(user)+"!";$("who").textContent=user.email||"";
 bienvenida(user);vivo(user)}
@@ -101,8 +101,8 @@ if(mode==="up"){
 if(pw!==$("pw2").value){$("msg").textContent="Las contraseñas no coinciden.";$("go").disabled=false;return}
 var a=await db.auth.signUp({email:email,password:pw,options:{data:{full_name:$("nm").value.trim()},emailRedirectTo:location.origin+location.pathname}});
 $("go").disabled=false;
-if(a.error){$("msg").textContent="No se pudo crear la cuenta. Revisá los datos o probá otra contraseña.";return}
-if(a.data.session){showMe(a.data.user)}else{setMode("in");$("msg").textContent="Cuenta creada. Revisá tu correo para confirmarla y después iniciá sesión."}
+if(a.error){var ya=/already|registered/i.test(a.error.message||"");if(ya)setMode("in");$("msg").textContent=ya?"Ese correo ya tiene una cuenta. Iniciá sesión.":"No se pudo crear la cuenta. Revisá los datos o probá otra contraseña.";return}
+if(a.data.user&&a.data.user.identities&&a.data.user.identities.length===0){setMode("in");$("msg").textContent="Ese correo ya tiene una cuenta. Iniciá sesión con tu contraseña.";return}try{localStorage.setItem("tg_cuenta","1")}catch(e){}if(a.data.session){showMe(a.data.user)}else{setMode("in");$("msg").textContent="Cuenta creada. Revisá tu correo para confirmarla y después iniciá sesión."}
 }else{
 var s=await db.auth.signInWithPassword({email:email,password:pw});
 $("go").disabled=false;
@@ -110,7 +110,7 @@ if(s.error){$("msg").textContent="Correo o contraseña incorrectos.";return}
 showMe(s.data.user)}
 });
 $("out").onclick=async function(){await db.auth.signOut();location.reload()};
-$("tabUp").onclick=function(){setMode("up")};$("tabIn").onclick=function(){setMode("in")};
+$("tabUp").onclick=function(){setMode("up")};$("tabIn").onclick=function(){setMode("in")};try{if(localStorage.getItem("tg_cuenta"))setMode("in")}catch(e){}
 (async function(){if(!db)return;var r=await db.auth.getSession();if(r.data.session)showMe(r.data.session.user)})();
 })();
 </script></body></html>
