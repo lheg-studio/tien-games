@@ -39,6 +39,7 @@ button:disabled{opacity:.6}
 @keyframes wIn{from{opacity:0}to{opacity:1}}
 @keyframes wOut{to{opacity:0}}
 #olv{font-size:.9rem;color:#aab5d1;margin:8px 0 0}#olv a{color:#19d9ff;font-weight:800}
+#ban h1{color:#ff6b6b}#ban .motivo{background:#0a1028;border:1px solid #34436d;border-radius:12px;padding:12px;margin:12px 0;color:#dfe6ff;overflow-wrap:anywhere}#ban a.wa{display:block;text-align:center;text-decoration:none;padding:13px;border-radius:12px;background:#12a150;color:#fff;font-weight:800;margin:10px 0}
 </style></head><body>
 <div id="wel"><div class="ring"></div><div class="ring r2"></div><div class="wc"><small>BIENVENIDO A</small><h2>TIEN GAMES</h2><p id="wn"></p></div></div>
 <main>
@@ -64,6 +65,13 @@ button:disabled{opacity:.6}
 <p id="upd"></p>
 <button id="out" type="button">Cerrar sesión</button>
 </section>
+<section class="box hidden" id="ban">
+<h1 id="banT"></h1>
+<p id="banD"></p>
+<div class="motivo"><b>Motivo:</b> <span id="banM"></span></div>
+<a id="banW" class="wa" target="_blank" rel="noopener">Contactar por WhatsApp para solicitar el desbaneo</a>
+<button id="banOut" type="button">Cerrar sesión</button>
+</section>
 </main>
 <script>
 (function(){
@@ -78,6 +86,18 @@ if(r.error||!d||!d.ok){return {error:{message:(d&&d.codigo==="ya_existe")?"alrea
 var s=await db.auth.signInWithPassword({email:email,password:pw});
 if(s.error)return {error:s.error,data:{}};
 return {error:null,data:{user:s.data.user,session:s.data.session}}}
+function banActivo(p){return !!p&&(p.ban_tipo==="permanente"||(p.ban_tipo==="temporal"&&p.ban_hasta&&new Date(p.ban_hasta)>new Date()))}
+function mostrarBan(p,user){
+$("me").classList.add("hidden");$("auth").classList.add("hidden");$("ban").classList.remove("hidden");
+var perm=p.ban_tipo==="permanente";
+$("banT").textContent=perm?"Tu cuenta fue baneada permanentemente":"Tu cuenta fue baneada temporalmente";
+$("banD").textContent=perm?"Ya no podés usar esta cuenta.":"Podrás volver a usarla el "+new Date(p.ban_hasta).toLocaleString("es-PY")+".";
+$("banM").textContent=p.ban_motivo||"No se indicó un motivo.";
+$("banW").href="https://wa.me/595993420918?text="+encodeURIComponent("Hola TIEN GAMES, mi cuenta ("+(user.email||"")+") fue baneada. Quiero solicitar que la revisen y me la desbaneen.")}
+async function chequear(user){
+var r=await db.from("perfiles").select("ban_tipo,ban_hasta,ban_motivo").eq("id",user.id).maybeSingle();
+if(r.data&&banActivo(r.data)){mostrarBan(r.data,user);return}
+bienvenida(user);vivo(user)}
 function setMode(m){mode=m;$("tabUp").classList.toggle("on",m==="up");$("tabIn").classList.toggle("on",m==="in");$("pw2").classList.toggle("hidden",m!=="up");$("nm").classList.toggle("hidden",m!=="up");$("pw2").required=m==="up";$("nm").required=m==="up";$("go").textContent=m==="up"?"Crear cuenta":"Iniciar sesión";$("pw").autocomplete=m==="up"?"new-password":"current-password";$("olv").classList.toggle("hidden",m!=="in");$("msg").textContent=""}
 function bienvenida(u){
 var k="tg_bienvenida_"+u.id;
@@ -97,7 +117,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)carg
 function showMe(user){try{localStorage.setItem("tg_cuenta","1")}catch(e){}
 $("auth").classList.add("hidden");$("me").classList.remove("hidden");
 $("hi").textContent="¡Hola, "+nombre(user)+"!";$("who").textContent=user.email||"";
-bienvenida(user);vivo(user)}
+chequear(user)}
 $("guest").onclick=function(){location.href="index.html"};
 $("f").addEventListener("submit",async function(e){
 e.preventDefault();
@@ -116,7 +136,7 @@ $("go").disabled=false;
 if(s.error){$("msg").textContent="Correo o contraseña incorrectos.";return}
 showMe(s.data.user)}
 });
-$("out").onclick=async function(){await db.auth.signOut();location.reload()};
+$("out").onclick=async function(){await db.auth.signOut();location.reload()};$("banOut").onclick=async function(){await db.auth.signOut();location.reload()};
 $("tabUp").onclick=function(){setMode("up")};$("tabIn").onclick=function(){setMode("in")};try{if(localStorage.getItem("tg_cuenta"))setMode("in")}catch(e){}
 (async function(){if(!db)return;var r=await db.auth.getSession();if(r.data.session)showMe(r.data.session.user)})();
 })();
