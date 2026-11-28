@@ -277,7 +277,7 @@ area.addEventListener("click",async e=>{
 
   const id = button.dataset.saveId;
   const select = area.querySelector(`[data-order-id="${CSS.escape(id)}"]`);
-  const result = document.getElementById(`result-${CSS.escape(id)}`);
+  const result = document.getElementById("result-"+id) || {textContent:"",className:""};
   const newState = select.value;
 
   if(!states.includes(newState)) return;
