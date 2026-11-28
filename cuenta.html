@@ -71,6 +71,13 @@ var db=window.tgSupabase,$=function(i){return document.getElementById(i)},mode="
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function nombre(u){var m=u.user_metadata||{};return m.full_name||m.name||(u.email||"").split("@")[0]||"Gamer"}
 function cls(e){e=String(e||"").toUpperCase();if(e.indexOf("ENTREGADO")>-1)return"d";if(e.indexOf("CANCEL")>-1)return"x";if(e.indexOf("PROCESO")>-1)return"e";if(e.indexOf("PAGO")>-1)return"c";return"p"}
+async function crear(email,pw,nombre){
+var r=await db.functions.invoke("crear-cuenta",{body:{nombre:nombre,email:email,password:pw,website:""}});
+var d=r.data;
+if(r.error||!d||!d.ok){return {error:{message:(d&&d.codigo==="ya_existe")?"already registered":((d&&d.error)||"error")},data:{}}}
+var s=await db.auth.signInWithPassword({email:email,password:pw});
+if(s.error)return {error:s.error,data:{}};
+return {error:null,data:{user:s.data.user,session:s.data.session}}}
 function setMode(m){mode=m;$("tabUp").classList.toggle("on",m==="up");$("tabIn").classList.toggle("on",m==="in");$("pw2").classList.toggle("hidden",m!=="up");$("nm").classList.toggle("hidden",m!=="up");$("pw2").required=m==="up";$("nm").required=m==="up";$("go").textContent=m==="up"?"Crear cuenta":"Iniciar sesión";$("pw").autocomplete=m==="up"?"new-password":"current-password";$("olv").classList.toggle("hidden",m!=="in");$("msg").textContent=""}
 function bienvenida(u){
 var k="tg_bienvenida_"+u.id;
@@ -99,7 +106,7 @@ var email=$("em").value.trim(),pw=$("pw").value;
 $("go").disabled=true;$("msg").textContent="Procesando...";
 if(mode==="up"){
 if(pw!==$("pw2").value){$("msg").textContent="Las contraseñas no coinciden.";$("go").disabled=false;return}
-var a=await db.auth.signUp({email:email,password:pw,options:{data:{full_name:$("nm").value.trim()},emailRedirectTo:location.origin+location.pathname}});
+var a=await crear(email,pw,$("nm").value.trim());
 $("go").disabled=false;
 if(a.error){var ya=/already|registered/i.test(a.error.message||"");if(ya)setMode("in");$("msg").textContent=ya?"Ese correo ya tiene una cuenta. Iniciá sesión.":/rate limit|over_email/i.test(a.error.message||"")?"Hay muchos registros ahora mismo. Esperá unos minutos e intentá de nuevo.":"No se pudo crear la cuenta. Revisá los datos o probá otra contraseña.";return}
 if(a.data.user&&a.data.user.identities&&a.data.user.identities.length===0){setMode("in");$("msg").textContent="Ese correo ya tiene una cuenta. Iniciá sesión con tu contraseña.";return}try{localStorage.setItem("tg_cuenta","1")}catch(e){}if(a.data.session){showMe(a.data.user)}else{setMode("in");$("msg").textContent="Cuenta creada. Revisá tu correo para confirmarla y después iniciá sesión."}
