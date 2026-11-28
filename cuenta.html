@@ -38,6 +38,7 @@ button:disabled{opacity:.6}
 @keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
 @keyframes wIn{from{opacity:0}to{opacity:1}}
 @keyframes wOut{to{opacity:0}}
+#olv{font-size:.9rem;color:#aab5d1;margin:8px 0 0}#olv a{color:#19d9ff;font-weight:800}
 </style></head><body>
 <div id="wel"><div class="ring"></div><div class="ring r2"></div><div class="wc"><small>BIENVENIDO A</small><h2>TIEN GAMES</h2><p id="wn"></p></div></div>
 <main>
@@ -55,6 +56,7 @@ button:disabled{opacity:.6}
 <button id="go" type="submit">Crear cuenta</button>
 </form>
 <p id="msg"></p>
+<p id="olv" class="hidden">¿Olvidaste tu contraseña? <a href="https://wa.me/595993420918?text=Hola%20TIEN%20GAMES%2C%20olvid%C3%A9%20mi%20contrase%C3%B1a%20de%20mi%20cuenta.%20%C2%BFMe%20ayudan%20a%20recuperarla%3F" target="_blank" rel="noopener">Escribinos por WhatsApp</a></p>
 </section>
 <section class="box hidden" id="me">
 <h1 id="hi">¡Hola!</h1><p id="who"></p>
@@ -69,7 +71,7 @@ var db=window.tgSupabase,$=function(i){return document.getElementById(i)},mode="
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function nombre(u){var m=u.user_metadata||{};return m.full_name||m.name||(u.email||"").split("@")[0]||"Gamer"}
 function cls(e){e=String(e||"").toUpperCase();if(e.indexOf("ENTREGADO")>-1)return"d";if(e.indexOf("CANCEL")>-1)return"x";if(e.indexOf("PROCESO")>-1)return"e";if(e.indexOf("PAGO")>-1)return"c";return"p"}
-function setMode(m){mode=m;$("tabUp").classList.toggle("on",m==="up");$("tabIn").classList.toggle("on",m==="in");$("pw2").classList.toggle("hidden",m!=="up");$("nm").classList.toggle("hidden",m!=="up");$("pw2").required=m==="up";$("nm").required=m==="up";$("go").textContent=m==="up"?"Crear cuenta":"Iniciar sesión";$("pw").autocomplete=m==="up"?"new-password":"current-password";$("msg").textContent=""}
+function setMode(m){mode=m;$("tabUp").classList.toggle("on",m==="up");$("tabIn").classList.toggle("on",m==="in");$("pw2").classList.toggle("hidden",m!=="up");$("nm").classList.toggle("hidden",m!=="up");$("pw2").required=m==="up";$("nm").required=m==="up";$("go").textContent=m==="up"?"Crear cuenta":"Iniciar sesión";$("pw").autocomplete=m==="up"?"new-password":"current-password";$("olv").classList.toggle("hidden",m!=="in");$("msg").textContent=""}
 function bienvenida(u){
 var k="tg_bienvenida_"+u.id;
 try{if(localStorage.getItem(k))return;localStorage.setItem(k,"1")}catch(e){}
