@@ -122,6 +122,59 @@
     }
   });
 
+
+  async function loadCatalog() {
+    const firstPack = document.querySelector(".pack");
+    if (!firstPack) return;
+
+    const parent = firstPack.parentElement;
+
+    const { data, error } = await supabase
+      .from("productos")
+      .select("paquete,precio")
+      .eq("juego", gameKey)
+      .eq("activo", true)
+      .order("precio", { ascending: true });
+
+    if (error) {
+      console.error("No se pudo actualizar el catálogo:", error);
+      return;
+    }
+
+    if (!Array.isArray(data)) return;
+
+    document.querySelectorAll(".pack").forEach(pack => pack.remove());
+
+    data.forEach(product => {
+      const price = Number(product.precio);
+      if (!product.paquete || !Number.isSafeInteger(price) || price <= 0) return;
+
+      const pack = document.createElement("div");
+      pack.className = "pack";
+
+      const name = document.createElement("span");
+      name.textContent = product.paquete;
+
+      const amount = document.createElement("b");
+      const priceText = `Gs. ${price.toLocaleString("es-PY")}`;
+      amount.textContent = priceText;
+
+      const link = document.createElement("a");
+      const message = `Hola TIEN GAMES, quiero consultar por: ${gameName} - ${product.paquete} - ${priceText}. ¿Me ayudan con mi pedido?`;
+      link.href = `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = "Pedir";
+
+      pack.append(name, amount, link);
+      const note = [...parent.querySelectorAll(":scope > p")]
+        .find(el => el.textContent.includes("Los pedidos se confirman"));
+      parent.insertBefore(pack, note || null);
+    });
+  }
+
+  loadCatalog();
+
   document.addEventListener("click", event => {
     const link = event.target.closest(".pack a");
     if (!link) return;
