@@ -40,6 +40,7 @@ button:disabled{opacity:.6}
 @keyframes wOut{to{opacity:0}}
 #olv{font-size:.9rem;color:#aab5d1;margin:8px 0 0}#olv a{color:#19d9ff;font-weight:800}
 #ban h1{color:#ff6b6b}#ban .motivo{background:#0a1028;border:1px solid #34436d;border-radius:12px;padding:12px;margin:12px 0;color:#dfe6ff;overflow-wrap:anywhere}#ban a.wa{display:block;text-align:center;text-decoration:none;padding:13px;border-radius:12px;background:#12a150;color:#fff;font-weight:800;margin:10px 0}
+#delbox{margin-top:12px;padding:14px;border:1px solid #c0392b;border-radius:14px;background:rgba(192,57,43,.08)}#delbox p{margin:0 0 8px;color:#ffb4a8;font-size:.9rem}.dng{background:#c0392b!important}
 </style></head><body>
 <div id="wel"><div class="ring"></div><div class="ring r2"></div><div class="wc"><small>BIENVENIDO A</small><h2>TIEN GAMES</h2><p id="wn"></p></div></div>
 <main>
@@ -64,6 +65,9 @@ button:disabled{opacity:.6}
 <h2>Mis pedidos</h2><div id="list">Cargando...</div>
 <p id="upd"></p>
 <button id="out" type="button">Cerrar sesión</button>
+<button id="del" class="guest" type="button">Eliminar mi cuenta</button>
+<div id="delbox" class="hidden"><p>Esta acción es permanente: se borra tu cuenta y tu perfil. Tus pedidos ya registrados se conservan en TIEN GAMES.</p><input id="delTxt" placeholder="Escribí ELIMINAR para confirmar" autocomplete="off"><button id="delOk" class="dng" type="button">Eliminar definitivamente</button><button id="delNo" class="guest" type="button">Cancelar</button><p id="delMsg"></p></div>
+
 </section>
 <section class="box hidden" id="ban">
 <h1 id="banT"></h1>
@@ -136,7 +140,20 @@ $("go").disabled=false;
 if(s.error){$("msg").textContent="Correo o contraseña incorrectos.";return}
 showMe(s.data.user)}
 });
-$("out").onclick=async function(){await db.auth.signOut();location.reload()};$("banOut").onclick=async function(){await db.auth.signOut();location.reload()};
+$("out").onclick=async function(){await db.auth.signOut();location.reload()};
+$("del").onclick=function(){$("delbox").classList.remove("hidden");$("del").classList.add("hidden")};
+$("delNo").onclick=function(){$("delbox").classList.add("hidden");$("del").classList.remove("hidden");$("delMsg").textContent="";$("delTxt").value=""};
+$("delOk").onclick=async function(){
+var m=$("delMsg");
+if($("delTxt").value.trim().toUpperCase()!=="ELIMINAR"){m.textContent="Escribí ELIMINAR para confirmar.";return}
+$("delOk").disabled=true;m.textContent="Eliminando...";
+var r=await db.functions.invoke("eliminar-cuenta",{body:{confirmar:"ELIMINAR"}});
+var d=r.data;
+if(r.error||!d||!d.ok){$("delOk").disabled=false;m.textContent=(d&&d.error)||"No se pudo eliminar la cuenta. Probá de nuevo.";return}
+try{localStorage.removeItem("tg_cuenta")}catch(e){}
+try{await db.auth.signOut()}catch(e){}
+$("me").innerHTML='<h1>Cuenta eliminada</h1><p>Tu cuenta fue eliminada. Gracias por haber sido parte de TIEN GAMES.</p><a class="back" href="index.html">← Volver a la tienda</a>'};
+$("banOut").onclick=async function(){await db.auth.signOut();location.reload()};
 $("tabUp").onclick=function(){setMode("up")};$("tabIn").onclick=function(){setMode("in")};try{if(localStorage.getItem("tg_cuenta"))setMode("in")}catch(e){}
 (async function(){if(!db)return;var r=await db.auth.getSession();if(r.data.session)showMe(r.data.session.user)})();
 })();
