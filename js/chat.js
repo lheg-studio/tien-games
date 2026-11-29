@@ -43,7 +43,7 @@ var er=box.querySelector(".er");er.textContent="";
 inp.value="";
 var r=await db.from("mensajes").insert({user_id:uid,de_admin:false,cuerpo:txt});
 if(r.error){inp.value=txt;er.textContent=/demasiados/i.test(r.error.message||"")?"Enviaste muchos mensajes. Esperá un rato.":"No se pudo enviar. Probá de nuevo.";return}
-forzar=true;await refrescar()}
+forzar=true;await refrescar();var pb=await db.from("perfiles").select("ban_tipo,ban_hasta").eq("id",uid).maybeSingle();if(pb.data&&(pb.data.ban_tipo==="permanente"||(pb.data.ban_tipo==="temporal"&&pb.data.ban_hasta&&new Date(pb.data.ban_hasta)>new Date())))location.reload()}
 function crear(){
 btn=document.createElement("button");btn.id="tgch-b";btn.type="button";btn.innerHTML='Chat<i style="display:none"></i>';
 badge=btn.querySelector("i");
