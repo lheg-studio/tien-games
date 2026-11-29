@@ -101,8 +101,16 @@ var db=window.tgSupabase,$=function(i){return document.getElementById(i)},mode="
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function nombre(u){var m=u.user_metadata||{};return m.full_name||m.name||(u.email||"").split("@")[0]||"Gamer"}
 function cls(e){e=String(e||"").toUpperCase();if(e.indexOf("ENTREGADO")>-1)return"d";if(e.indexOf("CANCEL")>-1)return"x";if(e.indexOf("PROCESO")>-1)return"e";if(e.indexOf("PAGO")>-1)return"c";return"p"}
+function devId(){
+var k="tg_dev",v=null;
+try{v=localStorage.getItem(k)}catch(e){}
+if(!v){var m=document.cookie.match(/(?:^|; )tg_dev=([^;]+)/);if(m)v=m[1]}
+if(!v){v=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():("d"+Date.now().toString(36)+Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,12))}
+try{localStorage.setItem(k,v)}catch(e){}
+try{document.cookie="tg_dev="+v+";max-age=315360000;path=/;SameSite=Lax"}catch(e){}
+return v}
 async function crear(email,pw,nombre){
-var r=await db.functions.invoke("crear-cuenta",{body:{nombre:nombre,email:email,password:pw,website:""}});
+var r=await db.functions.invoke("crear-cuenta",{body:{nombre:nombre,email:email,password:pw,website:"",dispositivo:devId()}});
 var d=r.data;
 if(r.error||!d||!d.ok){return {error:{message:(d&&d.codigo==="ya_existe")?"already registered":((d&&d.error)||"error")},data:{}}}
 var s=await db.auth.signInWithPassword({email:email,password:pw});
@@ -209,4 +217,5 @@ $("tabUp").onclick=function(){setMode("up")};$("tabIn").onclick=function(){setMo
 (async function(){if(!db)return;var r=await db.auth.getSession();if(r.data.session)showMe(r.data.session.user)})();
 })();
 </script><script src="js/historial.js"></script>
+<script src="js/sorteo-cliente.js"></script>
 </body></html>
