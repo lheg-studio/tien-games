@@ -62,7 +62,7 @@ button:disabled{opacity:.6}
 </section>
 <section class="box hidden" id="me">
 <h1 id="hi">¡Hola!</h1><p id="who"></p>
-<h2>Mis pedidos</h2><div id="list">Cargando...</div>
+<h2>Mis pedidos</h2><button id="histBtn" type="button">Abrir historial de pedidos</button><div id="list">Cargando...</div>
 <p id="upd"></p>
 <button id="out" type="button">Cerrar sesión</button>
 <button id="del" class="guest" type="button">Eliminar mi cuenta</button>
@@ -157,4 +157,5 @@ $("banOut").onclick=async function(){await db.auth.signOut();location.reload()};
 $("tabUp").onclick=function(){setMode("up")};$("tabIn").onclick=function(){setMode("in")};try{if(localStorage.getItem("tg_cuenta"))setMode("in")}catch(e){}
 (async function(){if(!db)return;var r=await db.auth.getSession();if(r.data.session)showMe(r.data.session.user)})();
 })();
-</script></body></html>
+</script><script src="js/historial.js"></script>
+</body></html>
