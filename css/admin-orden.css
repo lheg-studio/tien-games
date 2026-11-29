@@ -12,3 +12,18 @@ main{margin:14px auto}
 @media(min-width:700px){.pro-stats{grid-template-columns:repeat(5,1fr)!important}.pro-stat.v{grid-column:auto}}
 .admin-tabs button{font-size:.74rem!important}
 .card{padding:16px}
+#productForm label{display:block;margin-top:6px;font-size:.8rem;color:#aab5d1}
+#productsList{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#productsList .prod-head{grid-column:1/-1;margin:10px 0 0;font-size:.8rem;letter-spacing:.14em;color:#19d9ff;border-bottom:1px solid rgba(101,165,255,.28);padding-bottom:6px}
+#productsList .prod{background:#0d1230;border:1px solid rgba(101,165,255,.28)!important;border-radius:14px;padding:12px;margin:0}
+#productsList .prod.off{opacity:.65}
+.prod-top{display:flex;justify-content:flex-end}
+.prod-st{font-size:.65rem;font-weight:800;padding:2px 9px;border-radius:99px;background:#12a150}
+.prod.off .prod-st{background:#6b7280}
+.prod h3{margin:6px 0 4px;font-size:1rem;overflow-wrap:anywhere}
+.prod-price{color:#19d9ff;font-weight:800;font-size:1.05rem}
+.prod-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.prod-actions button{margin:0;padding:9px 4px;font-size:.78rem;border-radius:9px}
+.prod-actions button.off{background:rgba(192,57,43,.25);border:1px solid #c0392b}
+.prod-actions button.on{background:rgba(18,161,80,.25);border:1px solid #12a150}
+@media(min-width:760px){#productsList{grid-template-columns:repeat(3,1fr)}}

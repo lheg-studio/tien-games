@@ -332,20 +332,22 @@ function renderProducts(){
     return;
   }
 
-  productsList.innerHTML = sorted.map(p => `
-    <article class="order">
-      <p><strong>${escapeText(p.juego.toUpperCase())}</strong></p>
-      <p>${escapeText(p.paquete)}</p>
-      <p><strong>Gs. ${Number(p.precio).toLocaleString("es-PY")}</strong></p>
-      <p class="status">${p.activo ? "ACTIVO" : "DESACTIVADO"}</p>
-      <button type="button" data-edit-product="${escapeText(p.id)}">
-        Editar
-      </button>
-      <button type="button" data-toggle-product="${escapeText(p.id)}">
-        ${p.activo ? "Desactivar" : "Activar"}
-      </button>
-    </article>
-  `).join("");
+  let ultimoJuego = "";
+  productsList.innerHTML = sorted.map(p => {
+    const cab = p.juego !== ultimoJuego
+      ? `<h4 class="prod-head">${escapeText(p.juego.toUpperCase().replace(/-/g, " "))}</h4>` : "";
+    ultimoJuego = p.juego;
+    return cab + `
+    <article class="order prod ${p.activo ? "on" : "off"}">
+      <div class="prod-top"><span class="prod-st">${p.activo ? "ACTIVO" : "DESACTIVADO"}</span></div>
+      <h3>${escapeText(p.paquete)}</h3>
+      <div class="prod-price">Gs. ${Number(p.precio).toLocaleString("es-PY")}</div>
+      <div class="prod-actions">
+        <button type="button" data-edit-product="${escapeText(p.id)}">Editar</button>
+        <button type="button" class="${p.activo ? "off" : "on"}" data-toggle-product="${escapeText(p.id)}">${p.activo ? "Desactivar" : "Activar"}</button>
+      </div>
+    </article>`;
+  }).join("");
 }
 
 async function loadProducts(){
