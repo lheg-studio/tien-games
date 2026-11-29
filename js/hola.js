@@ -19,7 +19,7 @@ await load('js/supabase-config.js');
 }
 var db=window.tgSupabase;if(!db)return;
 var r=await db.auth.getSession();
-var u=r.data&&r.data.session&&r.data.session.user;if(!u)return;
+var u=r.data&&r.data.session&&r.data.session.user;if(!u){location.replace('cuenta.html');return}
 var pf=await db.from("perfiles").select("ban_tipo,ban_hasta,ban_motivo").eq("id",u.id).maybeSingle();
 if(pf.data&&activo(pf.data)){bloquear(pf.data,u,db);return}
 var m=u.user_metadata||{};

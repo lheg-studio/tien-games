@@ -41,14 +41,14 @@ button:disabled{opacity:.6}
 #olv{font-size:.9rem;color:#aab5d1;margin:8px 0 0}#olv a{color:#19d9ff;font-weight:800}
 #ban h1{color:#ff6b6b}#ban .motivo{background:#0a1028;border:1px solid #34436d;border-radius:12px;padding:12px;margin:12px 0;color:#dfe6ff;overflow-wrap:anywhere}#ban a.wa{display:block;text-align:center;text-decoration:none;padding:13px;border-radius:12px;background:#12a150;color:#fff;font-weight:800;margin:10px 0}
 #delbox{margin-top:12px;padding:14px;border:1px solid #c0392b;border-radius:14px;background:rgba(192,57,43,.08)}#delbox p{margin:0 0 8px;color:#ffb4a8;font-size:.9rem}.dng{background:#c0392b!important}
+.aviso{color:#aab5d1;margin:0 0 14px;font-size:.92rem}.tienda{display:block;text-align:center;text-decoration:none;padding:13px;margin:10px 0;border-radius:12px;background:linear-gradient(100deg,#19d9ff,#1f6bff);color:#fff;font-weight:800}
 </style></head><body>
 <div id="wel"><div class="ring"></div><div class="ring r2"></div><div class="wc"><small>BIENVENIDO A</small><h2>TIEN GAMES</h2><p id="wn"></p></div></div>
 <main>
 <a class="back" href="index.html">← Volver a la tienda</a>
 <section class="box" id="auth">
 <h1>Mi cuenta</h1>
-<button id="guest" class="guest" type="button">Continuar como invitado</button>
-<div class="or">— o —</div>
+<p class="aviso">Para usar TIEN GAMES necesitás una cuenta. Creala gratis en un minuto.</p>
 <div class="tabs"><button id="tabUp" class="on" type="button">Crear cuenta</button><button id="tabIn" type="button">Iniciar sesión</button></div>
 <form id="f">
 <input id="nm" type="text" maxlength="40" required placeholder="Tu nombre" autocomplete="name">
@@ -62,6 +62,7 @@ button:disabled{opacity:.6}
 </section>
 <section class="box hidden" id="me">
 <h1 id="hi">¡Hola!</h1><p id="who"></p>
+<a class="tienda" href="index.html">Entrar a la tienda</a>
 <h2>Mis pedidos</h2><button id="histBtn" type="button">Abrir historial de pedidos</button><div id="list">Cargando...</div>
 <p id="upd"></p>
 <button id="out" type="button">Cerrar sesión</button>
@@ -122,7 +123,6 @@ function showMe(user){try{localStorage.setItem("tg_cuenta","1")}catch(e){}
 $("auth").classList.add("hidden");$("me").classList.remove("hidden");
 $("hi").textContent="¡Hola, "+nombre(user)+"!";$("who").textContent=user.email||"";
 chequear(user)}
-$("guest").onclick=function(){location.href="index.html"};
 $("f").addEventListener("submit",async function(e){
 e.preventDefault();
 if(!db){$("msg").textContent="No se pudo conectar. Intentá más tarde.";return}
