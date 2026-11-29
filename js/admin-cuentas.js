@@ -34,7 +34,8 @@ var acc;
 if(yo&&p.id===yo.id)acc='<small>(esta es tu cuenta)</small>';
 else if(b)acc='<button type="button" class="g" data-a="des" data-id="'+esc(p.id)+'">Quitar ban</button>';
 else acc='<button type="button" class="r" data-a="ban" data-id="'+esc(p.id)+'">Banear</button>';
-return '<div class="c"><b>'+esc(p.nombre||"Sin nombre")+'</b><small>'+esc(p.correo||"")+'</small>'+est+mot+'<div class="a">'+acc+'</div></div>'}
+var rec=(yo&&p.id===yo.id)?"":'<div class="rc"><button type="button" class="n" data-a="rec" data-id="'+esc(p.id)+'">Recuperar cuenta</button></div>';
+return '<div class="c"><b>'+esc(p.nombre||"Sin nombre")+'</b><small>'+esc(p.correo||"")+'</small>'+est+mot+'<div class="a">'+acc+'</div>'+rec+'</div>'}
 function pintar(){
 var q=(ov.querySelector("#tgc-q").value||"").toLowerCase().trim();
 var f=lista.filter(function(p){return !q||(p.nombre||"").toLowerCase().indexOf(q)>-1||(p.correo||"").toLowerCase().indexOf(q)>-1});
@@ -48,7 +49,9 @@ card.querySelector(".a").innerHTML='<select class="tp"><option value="temporal">
 card.querySelector(".tp").onchange=function(){card.querySelector(".dd").style.display=this.value==="temporal"?"block":"none"}
 }else if(a==="no"){pintar()}
 else if(a==="ok"){confirmar(card,id)}
-else if(a==="des"){desbanear(id,t)}}
+else if(a==="des"){desbanear(id,t)}
+else if(a==="rec"){recuperar(id,card)}
+else if(a==="cp"){copiar(t)}}
 function nombreDe(id){var p=lista.filter(function(x){return x.id===id})[0];return(p&&p.nombre)||"esta cuenta"}
 async function confirmar(card,id){
 var tipo=card.querySelector(".tp").value,mo=card.querySelector(".mo").value.trim(),er=card.querySelector(".er");
@@ -67,6 +70,19 @@ t.disabled=true;
 var r=await db.from("perfiles").update({ban_tipo:null,ban_hasta:null,ban_motivo:null,ban_en:null}).eq("id",id).select("id");
 if(r.error||!r.data||!r.data.length){t.disabled=false;alert("No se pudo quitar el ban.");return}
 await cargar()}
+async function recuperar(id,card){
+if(!confirm("¿Generar un código de recuperación para "+nombreDe(id)+"? Verificá antes que sea la persona correcta."))return;
+var box=card.querySelector(".rc");
+box.innerHTML='<small>Generando...</small>';
+var r=await db.rpc("generar_codigo_recuperacion",{p_user_id:id});
+if(r.error||!r.data){box.innerHTML='<small style="color:#ff8b8b">No se pudo generar el código.</small>';return}
+var cod=r.data;
+var msg="Hola, este es tu código de recuperación de TIEN GAMES: "+cod+" (válido por 30 minutos). Entrá a Mi cuenta, tocá Iniciar sesión y luego Ya tengo mi código.";
+box.innerHTML='<div style="margin-top:10px;padding:12px;border-radius:12px;background:#0a1028;border:1px solid #19d9ff;text-align:center"><small>Código (válido por 30 minutos)</small><div style="font-size:1.6rem;font-weight:800;letter-spacing:.12em;margin:6px 0">'+esc(cod)+'</div><button type="button" class="g" data-a="cp" data-msg="'+esc(msg)+'">Copiar mensaje para el cliente</button></div>'}
+function copiar(t){
+var x=t.dataset.msg||"";
+function ok(){t.textContent="¡Copiado!"}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(x).then(ok,function(){prompt("Copiá el mensaje:",x)})}else{prompt("Copiá el mensaje:",x)}}
 async function revisar(s){
 if(!s||!s.user){quitar();return}
 var r=await db.from("Administradores").select("Usuario_id").eq("Usuario_id",s.user.id).maybeSingle();

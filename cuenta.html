@@ -58,7 +58,18 @@ button:disabled{opacity:.6}
 <button id="go" type="submit">Crear cuenta</button>
 </form>
 <p id="msg"></p>
-<p id="olv" class="hidden">¿Olvidaste tu contraseña? <a href="https://wa.me/595993420918?text=Hola%20TIEN%20GAMES%2C%20olvid%C3%A9%20mi%20contrase%C3%B1a%20de%20mi%20cuenta.%20%C2%BFMe%20ayudan%20a%20recuperarla%3F" target="_blank" rel="noopener">Escribinos por WhatsApp</a></p>
+<p id="olv" class="hidden">¿Olvidaste tu contraseña? <a href="https://wa.me/595993420918?text=Hola%20TIEN%20GAMES%2C%20olvid%C3%A9%20mi%20contrase%C3%B1a%20de%20mi%20cuenta.%20%C2%BFMe%20ayudan%20a%20recuperarla%3F" target="_blank" rel="noopener">Escribinos por WhatsApp</a> · <a href="#" id="recOpen">Ya tengo mi código</a></p>
+<form id="rec" class="hidden">
+<h2>Recuperar mi cuenta</h2>
+<input id="rcEm" type="email" required placeholder="Tu correo" autocomplete="username">
+<input id="rcCo" type="text" required placeholder="Código de recuperación" autocomplete="one-time-code" autocapitalize="characters" maxlength="20">
+<input id="rcPw" type="password" minlength="8" required placeholder="Nueva contraseña (mínimo 8 caracteres)" autocomplete="new-password">
+<input id="rcPw2" type="password" minlength="8" required placeholder="Repetir nueva contraseña" autocomplete="new-password">
+<button id="rcGo" type="submit">Cambiar contraseña</button>
+<button id="rcNo" type="button" class="guest">Volver</button>
+<p id="rcMsg"></p>
+</form>
+
 </section>
 <section class="box hidden" id="me">
 <h1 id="hi">¡Hola!</h1><p id="who"></p>
@@ -103,6 +114,12 @@ async function chequear(user){
 var r=await db.from("perfiles").select("ban_tipo,ban_hasta,ban_motivo").eq("id",user.id).maybeSingle();
 if(r.data&&banActivo(r.data)){mostrarBan(r.data,user);return}
 bienvenida(user);vivo(user)}
+function recAbrir(v){
+document.querySelector(".tabs").classList.toggle("hidden",v);
+$("f").classList.toggle("hidden",v);
+$("olv").classList.toggle("hidden",v);
+$("rec").classList.toggle("hidden",!v);
+$("msg").textContent="";$("rcMsg").textContent=""}
 function setMode(m){mode=m;$("tabUp").classList.toggle("on",m==="up");$("tabIn").classList.toggle("on",m==="in");$("pw2").classList.toggle("hidden",m!=="up");$("nm").classList.toggle("hidden",m!=="up");$("pw2").required=m==="up";$("nm").required=m==="up";$("go").textContent=m==="up"?"Crear cuenta":"Iniciar sesión";$("pw").autocomplete=m==="up"?"new-password":"current-password";$("olv").classList.toggle("hidden",m!=="in");$("msg").textContent=""}
 function bienvenida(u){
 var k="tg_bienvenida_"+u.id;
@@ -141,6 +158,21 @@ if(s.error){$("msg").textContent="Correo o contraseña incorrectos.";return}
 showMe(s.data.user)}
 });
 $("out").onclick=async function(){await db.auth.signOut();location.reload()};
+$("recOpen").onclick=function(e){e.preventDefault();recAbrir(true)};
+$("rcNo").onclick=function(){recAbrir(false);setMode("in")};
+$("rec").addEventListener("submit",async function(e){
+e.preventDefault();
+var m=$("rcMsg"),em=$("rcEm").value.trim(),co=$("rcCo").value.trim(),p1=$("rcPw").value;
+if(p1!==$("rcPw2").value){m.textContent="Las contraseñas no coinciden.";return}
+$("rcGo").disabled=true;m.textContent="Verificando...";
+var r=await db.functions.invoke("recuperar-cuenta",{body:{email:em,codigo:co,password:p1}});
+var d=r.data;
+$("rcGo").disabled=false;
+if(r.error||!d||!d.ok){m.textContent=(d&&d.error)||"No se pudo cambiar la contraseña. Probá de nuevo.";return}
+var s=await db.auth.signInWithPassword({email:em,password:p1});
+if(s.error){recAbrir(false);setMode("in");$("msg").textContent="Contraseña cambiada. Ya podés iniciar sesión.";return}
+recAbrir(false);showMe(s.data.user)});
+
 $("del").onclick=function(){$("delbox").classList.remove("hidden");$("del").classList.add("hidden")};
 $("delNo").onclick=function(){$("delbox").classList.add("hidden");$("del").classList.remove("hidden");$("delMsg").textContent="";$("delTxt").value=""};
 $("delOk").onclick=async function(){
