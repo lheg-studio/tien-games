@@ -52,3 +52,5 @@ main{margin:14px auto}
 .ord-act button{width:auto;margin:0;padding:11px 14px;font-size:.82rem}
 .admin-tabs{grid-template-columns:repeat(4,1fr)!important}
 .admin-tabs button{font-size:.66rem!important;padding:12px 2px!important;letter-spacing:.03em!important}
+.admin-tabs{grid-template-columns:repeat(3,1fr)!important}
+.admin-tabs button{font-size:.7rem!important;padding:12px 4px!important}
