@@ -1,6 +1,6 @@
 (function(){
 var db=window.tgSupabase;if(!db)return;
-var yo=null,btn=null,ov=null,lista=[],filtro="t";
+var yo=null,btn=null,ov=null,lista=[],admins=[],filtro="t";
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function activo(p){return p.ban_tipo==="permanente"||(p.ban_tipo==="temporal"&&p.ban_hasta&&new Date(p.ban_hasta)>new Date())}
 function fecha(d){return new Date(d).toLocaleString("es-PY",{dateStyle:"short",timeStyle:"short"})}
@@ -34,14 +34,15 @@ await cargar()}
 async function cargar(){
 var r=await db.from("perfiles").select("id,nombre,correo,created_at,ban_tipo,ban_hasta,ban_motivo").order("created_at",{ascending:false});
 if(r.error){ov.querySelector("#tgc-l").textContent="No se pudieron cargar las cuentas.";return}
-lista=r.data||[];pintar()}
+lista=r.data||[];try{var a=await db.rpc("ids_administradores");admins=a.data||[]}catch(e){admins=[]}pintar()}
 function fila(p){
 var b=activo(p),sos=sospechoso(p.correo),yoMismo=yo&&p.id===yo.id,id=esc(p.id);
 var est=b?'<span class="b x">'+(p.ban_tipo==="permanente"?"BANEADA PERMANENTE":"BANEADA HASTA "+esc(fecha(p.ban_hasta)))+'</span>':'<span class="b">ACTIVA</span>';
 var rev=sos?'<span class="b w">REVISAR CORREO</span>':"";
 var mot=b?'<small>Motivo: '+esc(p.ban_motivo||"-")+'</small>':"";
-var acc=yoMismo?'<small>Esta es tu cuenta.</small>':'<div class="ac">'+(b?'<button type="button" class="un" data-a="des" data-id="'+id+'">Quitar ban</button>':'<button type="button" class="ba" data-a="ban" data-id="'+id+'">Banear</button>')+'<button type="button" class="co" data-a="rec" data-id="'+id+'">Código</button><button type="button" class="el" data-a="del" data-id="'+id+'">Eliminar</button></div>';
-return '<div class="c'+(b?' bn':'')+'"><b>'+esc(p.nombre||"Sin nombre")+'</b><small>'+esc(p.correo||"")+'</small><div class="bd">'+est+rev+'</div>'+mot+acc+'<div class="pn"></div></div>'}
+var esAdm=admins.indexOf(p.id)>-1;
+var acc=yoMismo?'<small>Esta es tu cuenta.</small>':esAdm?'<small>Administrador: no se puede banear ni eliminar.</small>':'<div class="ac">'+(b?'<button type="button" class="un" data-a="des" data-id="'+id+'">Quitar ban</button>':'<button type="button" class="ba" data-a="ban" data-id="'+id+'">Banear</button>')+'<button type="button" class="co" data-a="rec" data-id="'+id+'">Código</button><button type="button" class="el" data-a="del" data-id="'+id+'">Eliminar</button></div>';
+return '<div class="c'+(b?' bn':'')+'"><b>'+esc(p.nombre||"Sin nombre")+'</b><small>'+esc(p.correo||"")+'</small><div class="bd">'+est+rev+(admins.indexOf(p.id)>-1?'<span class="b" style="background:#7c3aed">ADMIN</span>':"")+'</div>'+mot+acc+'<div class="pn"></div></div>'}
 function pintar(){
 var q=(ov.querySelector("#tgc-q").value||"").toLowerCase().trim();
 var f=lista.filter(function(p){

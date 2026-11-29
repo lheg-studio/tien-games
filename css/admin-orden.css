@@ -50,3 +50,5 @@ main{margin:14px auto}
 .ord-act{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
 .ord-act select{max-width:none;margin:0;padding:11px}
 .ord-act button{width:auto;margin:0;padding:11px 14px;font-size:.82rem}
+.admin-tabs{grid-template-columns:repeat(4,1fr)!important}
+.admin-tabs button{font-size:.66rem!important;padding:12px 2px!important;letter-spacing:.03em!important}
