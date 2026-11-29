@@ -11,7 +11,7 @@ function quitar(){if(btn){btn.remove();btn=null}if(ov){ov.remove();ov=null}yo=nu
 function boton(){
 if(btn)return;
 btn=document.createElement("button");btn.id="tgc-btn";btn.type="button";btn.textContent="Cuentas";
-btn.onclick=abrir;document.body.appendChild(btn)}
+btn.onclick=abrir;var nav=document.querySelector(".admin-tabs");if(nav){btn.removeAttribute("id");nav.appendChild(btn)}else{document.body.appendChild(btn)}}
 async function abrir(){
 if(!ov){
 ov=document.createElement("div");ov.id="tgc-ov";
