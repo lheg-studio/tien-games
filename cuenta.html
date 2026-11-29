@@ -42,6 +42,7 @@ button:disabled{opacity:.6}
 #ban h1{color:#ff6b6b}#ban .motivo{background:#0a1028;border:1px solid #34436d;border-radius:12px;padding:12px;margin:12px 0;color:#dfe6ff;overflow-wrap:anywhere}#ban a.wa{display:block;text-align:center;text-decoration:none;padding:13px;border-radius:12px;background:#12a150;color:#fff;font-weight:800;margin:10px 0}
 #delbox{margin-top:12px;padding:14px;border:1px solid #c0392b;border-radius:14px;background:rgba(192,57,43,.08)}#delbox p{margin:0 0 8px;color:#ffb4a8;font-size:.9rem}.dng{background:#c0392b!important}
 .aviso{color:#aab5d1;margin:0 0 14px;font-size:.92rem}.tienda{display:block;text-align:center;text-decoration:none;padding:13px;margin:10px 0;border-radius:12px;background:linear-gradient(100deg,#19d9ff,#1f6bff);color:#fff;font-weight:800}
+#gone h1{color:#ff6b6b}#gone p{color:#aab5d1}
 </style></head><body>
 <div id="wel"><div class="ring"></div><div class="ring r2"></div><div class="wc"><small>BIENVENIDO A</small><h2>TIEN GAMES</h2><p id="wn"></p></div></div>
 <main>
@@ -88,6 +89,11 @@ button:disabled{opacity:.6}
 <a id="banW" class="wa" target="_blank" rel="noopener">Contactar por WhatsApp para solicitar el desbaneo</a>
 <button id="banOut" type="button">Cerrar sesión</button>
 </section>
+<section class="box hidden" id="gone">
+<h1 id="goneT"></h1>
+<p id="goneD"></p>
+<button id="goneNew" type="button">Crear una cuenta nueva</button>
+</section>
 </main>
 <script>
 (function(){
@@ -112,6 +118,7 @@ $("banM").textContent=p.ban_motivo||"No se indicó un motivo.";
 $("banW").href="https://wa.me/595993420918?text="+encodeURIComponent("Hola TIEN GAMES, mi cuenta ("+(user.email||"")+") fue baneada. Quiero solicitar que la revisen y me la desbaneen.")}
 async function chequear(user){
 var r=await db.from("perfiles").select("ban_tipo,ban_hasta,ban_motivo").eq("id",user.id).maybeSingle();
+if(!r.error&&!r.data){eliminadaSesion(user);return}
 if(r.data&&banActivo(r.data)){mostrarBan(r.data,user);return}
 bienvenida(user);vivo(user)}
 function recAbrir(v){
@@ -120,6 +127,17 @@ $("f").classList.toggle("hidden",v);
 $("olv").classList.toggle("hidden",v);
 $("rec").classList.toggle("hidden",!v);
 $("msg").textContent="";$("rcMsg").textContent=""}
+function mostrarEliminada(motivo){
+$("me").classList.add("hidden");$("ban").classList.add("hidden");$("auth").classList.add("hidden");$("gone").classList.remove("hidden");
+$("goneT").textContent=motivo?"Tu cuenta fue eliminada de TIEN GAMES por correo inválido":"Esta cuenta ya no existe";
+$("goneD").textContent=motivo?"El correo con el que te registraste no es válido, por eso eliminamos tu cuenta. Podés crear una cuenta nueva con un correo real.":"Podés crear una cuenta nueva para seguir usando TIEN GAMES."}
+async function eliminadaSesion(user){
+var m=null;
+try{var q=await db.rpc("cuenta_eliminada",{p_correo:user.email});m=q.data}catch(e){}
+try{await db.auth.signOut()}catch(e){}
+mostrarEliminada(m)}
+async function revisarEliminada(email){
+try{var q=await db.rpc("cuenta_eliminada",{p_correo:email});if(q.data)mostrarEliminada(q.data)}catch(e){}}
 function setMode(m){mode=m;$("tabUp").classList.toggle("on",m==="up");$("tabIn").classList.toggle("on",m==="in");$("pw2").classList.toggle("hidden",m!=="up");$("nm").classList.toggle("hidden",m!=="up");$("pw2").required=m==="up";$("nm").required=m==="up";$("go").textContent=m==="up"?"Crear cuenta":"Iniciar sesión";$("pw").autocomplete=m==="up"?"new-password":"current-password";$("olv").classList.toggle("hidden",m!=="in");$("msg").textContent=""}
 function bienvenida(u){
 var k="tg_bienvenida_"+u.id;
@@ -154,10 +172,11 @@ if(a.data.user&&a.data.user.identities&&a.data.user.identities.length===0){setMo
 }else{
 var s=await db.auth.signInWithPassword({email:email,password:pw});
 $("go").disabled=false;
-if(s.error){$("msg").textContent="Correo o contraseña incorrectos.";return}
+if(s.error){$("msg").textContent="Correo o contraseña incorrectos.";revisarEliminada(email);return}
 showMe(s.data.user)}
 });
 $("out").onclick=async function(){await db.auth.signOut();location.reload()};
+$("goneNew").onclick=function(){$("gone").classList.add("hidden");$("auth").classList.remove("hidden");setMode("up")};
 $("recOpen").onclick=function(e){e.preventDefault();recAbrir(true)};
 $("rcNo").onclick=function(){recAbrir(false);setMode("in")};
 $("rec").addEventListener("submit",async function(e){

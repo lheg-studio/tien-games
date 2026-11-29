@@ -34,8 +34,9 @@ var acc;
 if(yo&&p.id===yo.id)acc='<small>(esta es tu cuenta)</small>';
 else if(b)acc='<button type="button" class="g" data-a="des" data-id="'+esc(p.id)+'">Quitar ban</button>';
 else acc='<button type="button" class="r" data-a="ban" data-id="'+esc(p.id)+'">Banear</button>';
-var rec=(yo&&p.id===yo.id)?"":'<div class="rc"><button type="button" class="n" data-a="rec" data-id="'+esc(p.id)+'">Recuperar cuenta</button></div>';
-return '<div class="c"><b>'+esc(p.nombre||"Sin nombre")+'</b><small>'+esc(p.correo||"")+'</small>'+est+mot+'<div class="a">'+acc+'</div>'+rec+'</div>'}
+var rev=sospechoso(p.correo)?'<span class="b" style="background:#b7791f;margin-left:6px">REVISAR CORREO</span>':"";
+var rec=(yo&&p.id===yo.id)?"":'<div class="rc"><button type="button" class="n" data-a="rec" data-id="'+esc(p.id)+'">Recuperar cuenta</button></div><div class="dl"><button type="button" class="r" data-a="del" data-id="'+esc(p.id)+'">Eliminar cuenta (correo inválido)</button></div>';
+return '<div class="c"><b>'+esc(p.nombre||"Sin nombre")+'</b><small>'+esc(p.correo||"")+'</small>'+est+rev+mot+'<div class="a">'+acc+'</div>'+rec+'</div>'}
 function pintar(){
 var q=(ov.querySelector("#tgc-q").value||"").toLowerCase().trim();
 var f=lista.filter(function(p){return !q||(p.nombre||"").toLowerCase().indexOf(q)>-1||(p.correo||"").toLowerCase().indexOf(q)>-1});
@@ -51,7 +52,8 @@ card.querySelector(".tp").onchange=function(){card.querySelector(".dd").style.di
 else if(a==="ok"){confirmar(card,id)}
 else if(a==="des"){desbanear(id,t)}
 else if(a==="rec"){recuperar(id,card)}
-else if(a==="cp"){copiar(t)}}
+else if(a==="cp"){copiar(t)}
+else if(a==="del"){eliminar(id,card)}}
 function nombreDe(id){var p=lista.filter(function(x){return x.id===id})[0];return(p&&p.nombre)||"esta cuenta"}
 async function confirmar(card,id){
 var tipo=card.querySelector(".tp").value,mo=card.querySelector(".mo").value.trim(),er=card.querySelector(".er");
@@ -83,6 +85,20 @@ function copiar(t){
 var x=t.dataset.msg||"";
 function ok(){t.textContent="¡Copiado!"}
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(x).then(ok,function(){prompt("Copiá el mensaje:",x)})}else{prompt("Copiá el mensaje:",x)}}
+function sospechoso(c){
+c=String(c||"").toLowerCase();
+var d=c.split("@")[1]||"";
+if(!d||d.indexOf(".")<0)return true;
+return ["gmial.com","gmal.com","gamil.com","gmai.com","gmail.co","gmail.con","gmail.cm","hotmial.com","hotmal.com","hotmail.con","outlok.com","yaho.com","yahoo.con","mailinator.com","example.com","test.com"].indexOf(d)>-1}
+async function eliminar(id,card){
+var p=lista.filter(function(x){return x.id===id})[0];
+var c=(p&&p.correo)||"esta cuenta";
+if(!confirm("¿Eliminar la cuenta "+c+" por correo inválido? Esta acción no se puede deshacer. Sus pedidos se conservan."))return;
+var box=card.querySelector(".dl");
+box.innerHTML='<small>Eliminando...</small>';
+var r=await db.rpc("eliminar_cuenta_invalida",{p_user_id:id});
+if(r.error){box.innerHTML='<small style="color:#ff8b8b">No se pudo eliminar la cuenta.</small>';return}
+await cargar()}
 async function revisar(s){
 if(!s||!s.user){quitar();return}
 var r=await db.from("Administradores").select("Usuario_id").eq("Usuario_id",s.user.id).maybeSingle();
