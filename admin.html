@@ -183,26 +183,46 @@ function renderOrders(){
     return;
   }
 
-  area.innerHTML = filtered.map(p => `
-    <article class="order">
-      <p><strong>${escapeText(p.cliente_nombre)}</strong></p>
-      <p class="reference">Referencia: ${escapeText(p.id)}</p>
-      <p class="muted small">Fecha: ${escapeText(formatDate(p.created_at))}</p>
-      <p>${escapeText(p.juego)} — ${escapeText(p.paquete)}</p>
-      <p><strong>Gs. ${Number(p.precio).toLocaleString("es-PY")}</strong></p>
-      <p>Contacto: ${escapeText(p.cliente_contacto || "No indicado")}</p>
-      <p>ID de jugador: ${escapeText(p.jugador_id || "No corresponde")}</p>
-      <p class="status">Estado: ${escapeText(p.estado)}</p>
-      <label for="state-${escapeText(p.id)}" class="small muted">Cambiar estado:</label>
-      <select id="state-${escapeText(p.id)}" data-order-id="${escapeText(p.id)}">
-        ${states.map(s => `
-          <option value="${s}" ${p.estado === s ? "selected" : ""}>${s.toUpperCase()}</option>
-        `).join("")}
-      </select>
-      <button type="button" data-save-id="${escapeText(p.id)}">Guardar estado</button>
+  const clase = e => {
+    e = String(e || "").toUpperCase();
+    if(e.includes("ENTREGADO")) return "d";
+    if(e.includes("CANCEL")) return "x";
+    if(e.includes("PROCESO")) return "e";
+    if(e.includes("PAGO")) return "c";
+    return "p";
+  };
+
+  area.innerHTML = filtered.map(p => {
+    const c = clase(p.estado);
+    return `
+    <article class="order ord ${c}">
+      <div class="ord-top">
+        <div class="ord-who">
+          <strong>${escapeText(p.cliente_nombre)}</strong>
+          <span class="ord-date">${escapeText(formatDate(p.created_at))}</span>
+        </div>
+        <span class="ord-badge ${c}">${escapeText(String(p.estado || "").toUpperCase())}</span>
+      </div>
+      <div class="ord-main">
+        <span class="ord-item">${escapeText(p.juego)} · ${escapeText(p.paquete)}</span>
+        <span class="ord-price">Gs. ${Number(p.precio).toLocaleString("es-PY")}</span>
+      </div>
+      <div class="ord-meta">
+        <span>Contacto: <b>${escapeText(p.cliente_contacto || "No indicado")}</b></span>
+        <span>ID de jugador: <b>${escapeText(p.jugador_id || "No corresponde")}</b></span>
+        <span class="ord-ref" title="${escapeText(p.id)}">Ref. ${escapeText(String(p.id).slice(0, 8).toUpperCase())}</span>
+      </div>
+      <div class="ord-act">
+        <select id="state-${escapeText(p.id)}" data-order-id="${escapeText(p.id)}" aria-label="Cambiar estado">
+          ${states.map(s => `
+            <option value="${s}" ${p.estado === s ? "selected" : ""}>${s.toUpperCase()}</option>
+          `).join("")}
+        </select>
+        <button type="button" data-save-id="${escapeText(p.id)}">Guardar</button>
+      </div>
       <p class="small" id="result-${escapeText(p.id)}"></p>
-    </article>
-  `).join("");
+    </article>`;
+  }).join("");
 }
 
 async function loadOrders(){
