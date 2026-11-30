@@ -38,7 +38,7 @@ var act=js.filter(function(j){return j.activo}).length;
 h+='<div class="c"><div class="top"><div><b>Estado de los sorteos</b><small>'+(act===0?"Todos los sorteos están APAGADOS.":(act===js.length?"Todos los sorteos están encendidos.":act+" de "+js.length+" sorteos encendidos."))+'</small></div><button type="button" class="'+(act?"r2":"g2")+'" data-a="togall" data-v="'+(act?"0":"1")+'">'+(act?"Apagar todos":"Encender todos")+'</button></div><small>Mientras un sorteo está apagado no se generan cupones nuevos por compras y no se puede sortear. Los cupones que ya existen se conservan.</small></div>';
 h+='<div class="c"><b>Semana del '+esc(rango(d.semana))+'</b><small>Cada juego tiene su propio sorteo semanal, una vez por semana. Participan los cupones de compra (1 por cada 30.000 Gs entregados en ese juego), el cupón de bienvenida de las cuentas nuevas (se usa una sola vez) y los que agregues a mano.</small></div>';
 h+=js.map(function(j){return '<div class="c"><b>'+esc(j.nombre)+'</b><span class="pill '+(j.activo?"on":"off")+'">'+(j.activo?"ACTIVO":"APAGADO")+'</span><small>Premio: '+esc(j.premio)+'</small><div class="kp"><div><small>Participantes</small><b>'+j.participantes+'</b></div><div><small>Cupones</small><b>'+j.cupones+'</b></div></div><button type="button" class="go" data-a="go" data-j="'+esc(j.juego)+'" data-p="'+esc(j.premio)+'" data-nm="'+esc(j.nombre)+'"'+((!j.activo||j.ya_sorteado||j.cupones===0)?" disabled":"")+'>'+(!j.activo?"Sorteo apagado":(j.ya_sorteado?"Ya se sorteó esta semana":(j.cupones===0?"Sin participantes todavía":"Sortear "+esc(j.premio))))+'</button><div class="acts"><button type="button" class="ab" data-a="prem" data-j="'+esc(j.juego)+'" data-p="'+esc(j.premio)+'" data-nm="'+esc(j.nombre)+'">Editar premio</button><button type="button" class="ab" data-a="tog" data-j="'+esc(j.juego)+'" data-v="'+(j.activo?"0":"1")+'" data-nm="'+esc(j.nombre)+'">'+(j.activo?"Apagar sorteo":"Encender sorteo")+'</button><button type="button" class="ab" data-a="part" data-j="'+esc(j.juego)+'" style="grid-column:1/-1">'+(pj===j.juego?"Ocultar participantes":"Participantes")+'</button></div><div class="pl" id="pl-'+esc(j.juego)+'"></div></div>'}).join("");
-h+='<div class="c"><b>Historial</b>'+((d.historial&&d.historial.length)?d.historial.map(function(x){var pub=x.nombre_publico||x.ganador_nombre||"-";return '<div class="h"><b>'+esc(pub)+'</b> · '+esc(NOM[x.juego]||x.juego)+' · '+esc(x.premio)+'<small>Cuenta: '+esc(x.ganador_nombre||"-")+' · '+esc(x.ganador_correo||"")+(x.ganador_contacto?" · "+esc(x.ganador_contacto):"")+'</small><small>Semana del '+esc(rango(x.semana))+' · '+x.participantes+' participantes · '+x.cupones+' cupones</small>'+(x.ganador_id?'<button type="button" data-a="chat" data-id="'+esc(x.ganador_id)+'" data-n="'+esc(x.ganador_nombre||"")+'" data-c="'+esc(x.ganador_correo||"")+'">Chat</button>':'')+'</div>'}).join(""):'<small>Todavía no hay sorteos revelados.</small>')+'</div>';
+h+='<div class="c"><b>Historial</b>'+((d.historial&&d.historial.length)?'<button type="button" class="ab" data-a="clr" style="width:auto;margin-left:10px;padding:5px 10px">Borrar historial</button>':'')+((d.historial&&d.historial.length)?d.historial.map(function(x){var pub=x.nombre_publico||x.ganador_nombre||"-";return '<div class="h"><b>'+esc(pub)+'</b> · '+esc(NOM[x.juego]||x.juego)+' · '+esc(x.premio)+'<small>Cuenta: '+esc(x.ganador_nombre||"-")+' · '+esc(x.ganador_correo||"")+(x.ganador_contacto?" · "+esc(x.ganador_contacto):"")+'</small><small>Semana del '+esc(rango(x.semana))+' · '+x.participantes+' participantes · '+x.cupones+' cupones</small>'+(x.ganador_id?'<button type="button" data-a="chat" data-id="'+esc(x.ganador_id)+'" data-n="'+esc(x.ganador_nombre||"")+'" data-c="'+esc(x.ganador_correo||"")+'">Chat</button>':'')+'</div>'}).join(""):'<small>Todavía no hay sorteos revelados.</small>')+'</div>';
 cuerpo.innerHTML=h;
 if(pj)abrirPanel(pj)}
 function filaP(x,j){
@@ -80,6 +80,7 @@ var j=t.dataset.j;
 if(pj===j){var b=ov.querySelector("#pl-"+j);if(b)b.innerHTML="";pj=null;t.textContent="Participantes"}
 else{if(pj){var o=ov.querySelector("#pl-"+pj);if(o)o.innerHTML=""}abrirPanel(j);t.textContent="Ocultar participantes"}}
 else if(a==="add")agregarP(t);
+else if(a==="clr")borrarHist();
 else if(a==="rm")quitarP(t);
 else if(a==="inc")incluirP(t);
 else if(a==="rul"){var p=pend.filter(function(x){return x.id===t.dataset.id})[0];if(p)abrirRuleta(p)}
@@ -87,6 +88,11 @@ else if(a==="rev"){var q=pend.filter(function(x){return x.id===t.dataset.id})[0]
 else if(a==="chat")irAlChat(t.dataset.id,t.dataset.n,t.dataset.c)}
 function irAlChat(id,n,c){
 if(window.tgAdminChatAbrir)window.tgAdminChatAbrir(id,n,c);else alert("El chat todavía no está disponible.")}
+async function borrarHist(){
+if(!confirm("¿Borrar TODO el historial de sorteos? Se pierden los ganadores anteriores, los cupones vuelven a participar en el próximo sorteo y esta semana se puede sortear de nuevo. No se puede deshacer."))return;
+var r=await db.rpc("admin_borrar_historial_sorteos");
+if(r.error){alert("No se pudo borrar el historial.");return}
+await cargar()}
 async function alternar(j,encender,nombre){
 var msg=encender?"¿Encender "+nombre+"?":"¿Apagar "+nombre+"? Mientras esté apagado no se generan cupones nuevos por compras y no se puede sortear. Los cupones existentes se conservan.";
 if(!confirm(msg))return;

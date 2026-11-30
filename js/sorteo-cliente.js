@@ -25,8 +25,6 @@ else{h+='<p>Con cada 30.000 Gs que compres en un juego ganás 1 cupón para el s
 h+='<div class="g">'+ss.map(function(s){var on=s.activo!==false;return '<div class="r'+(on?"":" off")+'"><div><b>'+esc(s.nombre)+'</b><small>'+(on?"Premio: "+esc(s.premio):"Sorteo apagado por ahora")+'</small></div><div class="c"><strong>'+((on&&d.participa)?s.mis_cupones:"—")+'</strong><small>cupones</small></div></div>'}).join("")+'</div>';
 ss.forEach(function(s){
 if(s.ultimo&&s.ultimo.gane)h+='<div class="w">¡Ganaste el sorteo de '+esc(s.nombre)+' ('+esc(s.premio)+')! <a href="#" data-claim="'+esc(s.nombre)+'|'+esc(s.premio)+'">Reclamar por el chat</a></div>'});
-var ult=ss.filter(function(s){return s.ultimo});
-if(ult.length)h+='<p>Últimos ganadores: '+ult.map(function(s){return esc(s.nombre)+': <b>'+esc(s.ultimo.ganador)+'</b>'}).join(' · ')+'.</p>';
 box.innerHTML=h}
 async function cargar(){
 if(me.classList.contains("hidden"))return;
