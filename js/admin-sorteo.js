@@ -33,7 +33,7 @@ var d=r.data,h="";
 pend=d.pendientes||[];
 h+=pend.map(function(x){return '<div class="c pen"><b>'+esc(NOM[x.juego]||x.juego)+' · '+esc(x.premio)+'</b><small>El sorteo ya se hizo y el ganador está oculto. Los clientes no ven nada hasta que lo reveles.</small><div class="kp"><div><small>Participantes</small><b>'+x.participantes+'</b></div><div><small>Cupones</small><b>'+x.cupones+'</b></div></div><button type="button" class="go" data-a="rul" data-id="'+esc(x.id)+'">Girar la ruleta</button><button type="button" class="sec" data-a="rev" data-id="'+esc(x.id)+'">Revelar ganador</button></div>'}).join("");
 h+='<div class="c"><b>Semana del '+esc(rango(d.semana))+'</b><small>Cada juego tiene su propio sorteo semanal, una vez por semana. Participan los cupones de compra (1 por cada 30.000 Gs entregados en ese juego) y el cupón de bienvenida de las cuentas nuevas, que se usa una sola vez.</small></div>';
-h+=(d.juegos||[]).map(function(j){return '<div class="c"><b>'+esc(j.nombre)+'</b><small>Premio: '+esc(j.premio)+'</small><div class="kp"><div><small>Participantes</small><b>'+j.participantes+'</b></div><div><small>Cupones</small><b>'+j.cupones+'</b></div></div><button type="button" class="go" data-a="go" data-j="'+esc(j.juego)+'" data-p="'+esc(j.premio)+'" data-nm="'+esc(j.nombre)+'"'+((j.ya_sorteado||j.cupones===0)?" disabled":"")+'>'+(j.ya_sorteado?"Ya se sorteó esta semana":(j.cupones===0?"Sin participantes todavía":"Sortear "+esc(j.premio)))+'</button><button type="button" class="sec" data-a="prem" data-j="'+esc(j.juego)+'" data-p="'+esc(j.premio)+'" data-nm="'+esc(j.nombre)+'">Editar premio</button></div>'}).join("");
+h+=(d.juegos||[]).map(function(j){return '<div class="c"><b>'+esc(j.nombre)+'</b><small>Premio: '+esc(j.premio)+'</small><div class="kp"><div><small>Participantes</small><b>'+j.participantes+'</b></div><div><small>Cupones</small><b>'+j.cupones+'</b></div></div><button type="button" class="go" data-a="go" data-j="'+esc(j.juego)+'" data-p="'+esc(j.premio)+'" data-nm="'+esc(j.nombre)+'"'+((j.ya_sorteado||j.cupones===0)?" disabled":"")+'>'+(j.ya_sorteado?"Ya se sorteó esta semana":(j.cupones===0?"Sin participantes todavía":"Sortear "+esc(j.premio)))+'</button><button type="button" class="sec" data-a="prem" data-j="'+esc(j.juego)+'" data-p="'+esc(j.premio)+'" data-nm="'+esc(j.nombre)+'">Editar premio</button><button type="button" class="sec" data-a="part" data-j="'+esc(j.juego)+'" data-nm="'+esc(j.nombre)+'">Ver participantes</button><div class="pl" id="pl-'+esc(j.juego)+'"></div></div>'}).join("");
 h+='<div class="c"><b>Historial</b>'+((d.historial&&d.historial.length)?d.historial.map(function(x){var pub=x.nombre_publico||x.ganador_nombre||"-";return '<div class="h"><b>'+esc(pub)+'</b> · '+esc(NOM[x.juego]||x.juego)+' · '+esc(x.premio)+'<small>Cuenta: '+esc(x.ganador_nombre||"-")+' · '+esc(x.ganador_correo||"")+(x.ganador_contacto?" · "+esc(x.ganador_contacto):"")+'</small><small>Semana del '+esc(rango(x.semana))+' · '+x.participantes+' participantes · '+x.cupones+' cupones</small>'+(x.ganador_id?'<button type="button" data-a="chat" data-id="'+esc(x.ganador_id)+'" data-n="'+esc(x.ganador_nombre||"")+'" data-c="'+esc(x.ganador_correo||"")+'">Chat</button>':'')+'</div>'}).join(""):'<small>Todavía no hay sorteos revelados.</small>')+'</div>';
 cuerpo.innerHTML=h}
 function clic(e){
@@ -41,11 +41,22 @@ var t=e.target.closest("button");if(!t||!t.dataset.a)return;
 var a=t.dataset.a;
 if(a==="go")sortear(t);
 else if(a==="prem")editarPremio(t);
+else if(a==="part")verParticipantes(t);
 else if(a==="rul"){var p=pend.filter(function(x){return x.id===t.dataset.id})[0];if(p)abrirRuleta(p)}
 else if(a==="rev"){var q=pend.filter(function(x){return x.id===t.dataset.id})[0];if(q)capaRevelar(q,false)}
 else if(a==="chat")irAlChat(t.dataset.id,t.dataset.n,t.dataset.c)}
 function irAlChat(id,n,c){
 if(window.tgAdminChatAbrir)window.tgAdminChatAbrir(id,n,c);else alert("El chat todavía no está disponible.")}
+async function verParticipantes(t){
+var box=ov.querySelector("#pl-"+t.dataset.j);
+if(!box)return;
+if(box.dataset.on==="1"){box.innerHTML="";box.dataset.on="0";t.textContent="Ver participantes";return}
+t.disabled=true;t.textContent="Cargando...";
+var r=await db.rpc("admin_participantes",{p_juego:t.dataset.j});
+t.disabled=false;
+if(r.error||!r.data){box.innerHTML="<small>No se pudo cargar la lista.</small>";t.textContent="Ver participantes";return}
+box.dataset.on="1";t.textContent="Ocultar participantes";
+box.innerHTML=r.data.length?r.data.map(function(x){return '<div class="pi"><div><b>'+esc(x.nombre||"Sin nombre")+'</b><small>'+esc(x.correo||"")+'</small></div><div class="pc"><b>'+x.cupones+'</b><small>'+(x.bienvenida?x.bienvenida+" bienvenida":"")+(x.bienvenida&&x.compras?" + ":"")+(x.compras?x.compras+" compra(s)":"")+'</small></div></div>'}).join(""):"<small>Todavía no hay participantes.</small>"}
 async function editarPremio(t){
 var n=prompt("¿Qué se sortea en "+t.dataset.nm+"? (por ejemplo: 500 diamantes)",t.dataset.p);
 if(n===null)return;
