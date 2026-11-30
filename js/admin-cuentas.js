@@ -1,6 +1,6 @@
 (function(){
 var db=window.tgSupabase;if(!db)return;
-var yo=null,btn=null,ov=null,lista=[],admins=[],filtro="t";
+var yo=null,btn=null,ov=null,lista=[],admins=[],ips={},filtro="t";
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function activo(p){return p.ban_tipo==="permanente"||(p.ban_tipo==="temporal"&&p.ban_hasta&&new Date(p.ban_hasta)>new Date())}
 function fecha(d){return new Date(d).toLocaleString("es-PY",{dateStyle:"short",timeStyle:"short"})}
@@ -23,7 +23,7 @@ if(nav){nav.appendChild(btn)}else{btn.id="tgc-btn";document.body.appendChild(btn
 async function abrir(){
 if(!ov){
 ov=document.createElement("div");ov.id="tgc-ov";
-ov.innerHTML='<div class="w"><div class="hd"><h2>Cuentas de clientes</h2><button type="button" class="x" id="tgc-x">← Cerrar</button></div><div class="kp" id="tgc-k"></div><input id="tgc-q" type="search" placeholder="Buscar por nombre o correo..."><div class="ch" id="tgc-ch"><button type="button" data-f="t" class="on">Todas</button><button type="button" data-f="b">Baneadas</button><button type="button" data-f="r">Revisar correo</button></div><div id="tgc-l">Cargando...</div></div>';
+ov.innerHTML='<div class="w"><div class="hd"><h2>Cuentas de clientes</h2><button type="button" class="x" id="tgc-x">← Cerrar</button></div><div class="kp" id="tgc-k"></div><input id="tgc-q" type="search" placeholder="Buscar por nombre o correo..."><div class="ch" id="tgc-ch"><button type="button" data-f="t" class="on">Todas</button><button type="button" data-f="b">Baneadas</button><button type="button" data-f="r">Revisar correo</button><button type="button" data-f="i">IP repetida</button></div><div id="tgc-l">Cargando...</div></div>';
 document.body.appendChild(ov);
 ov.querySelector("#tgc-x").onclick=function(){ov.classList.remove("on")};
 ov.querySelector("#tgc-q").oninput=pintar;
@@ -34,7 +34,11 @@ await cargar()}
 async function cargar(){
 var r=await db.from("perfiles").select("id,nombre,correo,created_at,ban_tipo,ban_hasta,ban_motivo").order("created_at",{ascending:false});
 if(r.error){ov.querySelector("#tgc-l").textContent="No se pudieron cargar las cuentas.";return}
-lista=r.data||[];try{var a=await db.rpc("ids_administradores");admins=a.data||[]}catch(e){admins=[]}pintar()}
+lista=r.data||[];try{var a=await db.rpc("ids_administradores");admins=a.data||[]}catch(e){admins=[]}try{var q=await db.rpc("admin_ips");ips={};(q.data||[]).forEach(function(x){ips[x.user_id]=x})}catch(e){ips={}}pintar()}
+function ipLinea(id){
+var x=ips[id];
+if(!x)return '<small>IP: sin registro</small>';
+return '<small>IP: <b>'+esc(x.ip||"-")+'</b>'+(x.otras>0?' <span style="background:#b7791f;border-radius:99px;padding:1px 8px;font-size:.66rem;font-weight:800;margin-left:4px">IP COMPARTIDA ×'+(x.otras+1)+'</span>':'')+'</small>'}
 function fila(p){
 var b=activo(p),sos=sospechoso(p.correo),yoMismo=yo&&p.id===yo.id,id=esc(p.id);
 var est=b?'<span class="b x">'+(p.ban_tipo==="permanente"?"BANEADA PERMANENTE":"BANEADA HASTA "+esc(fecha(p.ban_hasta)))+'</span>':'<span class="b">ACTIVA</span>';
@@ -42,12 +46,13 @@ var rev=sos?'<span class="b w">REVISAR CORREO</span>':"";
 var mot=b?'<small>Motivo: '+esc(p.ban_motivo||"-")+'</small>':"";
 var esAdm=admins.indexOf(p.id)>-1;
 var acc=yoMismo?'<small>Esta es tu cuenta.</small>':esAdm?'<small>Administrador: no se puede banear ni eliminar.</small>':'<div class="ac">'+(b?'<button type="button" class="un" data-a="des" data-id="'+id+'">Quitar ban</button>':'<button type="button" class="ba" data-a="ban" data-id="'+id+'">Banear</button>')+'<button type="button" class="co" data-a="rec" data-id="'+id+'">Código</button><button type="button" class="el" data-a="del" data-id="'+id+'">Eliminar</button></div>';
-return '<div class="c'+(b?' bn':'')+'"><b>'+esc(p.nombre||"Sin nombre")+'</b><small>'+esc(p.correo||"")+'</small><div class="bd">'+est+rev+(admins.indexOf(p.id)>-1?'<span class="b" style="background:#7c3aed">ADMIN</span>':"")+'</div>'+mot+acc+'<div class="pn"></div></div>'}
+return '<div class="c'+(b?' bn':'')+'"><b>'+esc(p.nombre||"Sin nombre")+'</b><small>'+esc(p.correo||"")+'</small>'+ipLinea(p.id)+'<div class="bd">'+est+rev+(admins.indexOf(p.id)>-1?'<span class="b" style="background:#7c3aed">ADMIN</span>':"")+'</div>'+mot+acc+'<div class="pn"></div></div>'}
 function pintar(){
 var q=(ov.querySelector("#tgc-q").value||"").toLowerCase().trim();
 var f=lista.filter(function(p){
 if(filtro==="b"&&!activo(p))return false;
 if(filtro==="r"&&!sospechoso(p.correo))return false;
+if(filtro==="i"&&!(ips[p.id]&&ips[p.id].otras>0))return false;
 return !q||(p.nombre||"").toLowerCase().indexOf(q)>-1||(p.correo||"").toLowerCase().indexOf(q)>-1});
 ov.querySelector("#tgc-k").innerHTML='<div><small>Cuentas</small><b>'+lista.length+'</b></div><div><small>Baneadas</small><b>'+lista.filter(activo).length+'</b></div><div><small>A revisar</small><b>'+lista.filter(function(p){return sospechoso(p.correo)}).length+'</b></div>';
 ov.querySelector("#tgc-l").innerHTML=f.length?f.map(fila).join(""):'<small>No hay cuentas con este filtro.</small>'}
