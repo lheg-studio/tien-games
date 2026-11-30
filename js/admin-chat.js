@@ -43,10 +43,10 @@ await cargarHilo(true)}
 async function cargarHilo(forzar){
 if(!actual)return;
 var b=ov.querySelector("#tgm-b");
-var r=await db.from("mensajes").select("id,de_admin,cuerpo,created_at,marcado").eq("user_id",actual).order("created_at",{ascending:true}).limit(300);
+var r=await db.from("mensajes").select("id,de_admin,cuerpo,created_at,marcado,bot").eq("user_id",actual).order("created_at",{ascending:true}).limit(300);
 if(r.error){b.innerHTML='<div class="vc">No se pudo cargar la conversación.</div>';return}
 var cerca=b.scrollHeight-b.scrollTop-b.clientHeight<80;
-b.innerHTML=(r.data||[]).map(function(m){return '<div class="m '+(m.de_admin?"ad":"cl")+'">'+esc(m.cuerpo)+(m.marcado?'<small style="color:#ff8b8b;font-weight:800;opacity:1">Mensaje ofensivo · baneo automático</small>':"")+'<small>'+esc(hora(m.created_at))+'</small></div>'}).join("")||'<div class="vc">Sin mensajes todavía.</div>';
+b.innerHTML=(r.data||[]).map(function(m){return '<div class="m '+(m.de_admin?"ad":"cl")+'">'+esc(m.cuerpo)+(m.marcado?'<small style="color:#ff8b8b;font-weight:800;opacity:1">Mensaje ofensivo · baneo automático</small>':"")+'<small>'+esc(hora(m.created_at))+(m.bot?" · Bot automático":"")+'</small></div>'}).join("")||'<div class="vc">Sin mensajes todavía.</div>';
 if(forzar||cerca)b.scrollTop=b.scrollHeight;
 await db.rpc("admin_marcar_leidos",{p_user:actual});
 lista()}
