@@ -73,7 +73,7 @@ corriendo=false}
 async function refrescar(){
 var r=await db.from("mensajes").select("id,de_admin,cuerpo,leido,created_at,bot").eq("user_id",uid).order("created_at",{ascending:true}).limit(200);
 if(r.error)return;
-var data=r.data||[];
+var data=(r.data||[]).slice().sort(function(a,b){return a.created_at<b.created_at?-1:(a.created_at>b.created_at?1:((a.de_admin?1:0)-(b.de_admin?1:0)))});
 data.forEach(function(m){
 if(conocidos[m.id])return;
 conocidos[m.id]=true;
