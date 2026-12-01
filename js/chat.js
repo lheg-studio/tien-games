@@ -1,6 +1,6 @@
 (function(){
 var db=null,uid=null,btn=null,box=null,lista=null,inp=null,badge=null,env=null,estDot=null,estTxt=null,hor=null;
-var abierto=false,forzar=false,msgs=[],t=null,listo=false,ocupado=false,info=null,tInfo=0;
+var abierto=false,forzar=false,msgs=[],t=null,listo=false,ocupado=false,info=null,tInfo=0,enviando=false;
 var conocidos={},visibles={},cola=[],corriendo=false,primera=true,escribiendo=false;
 var atencion=null, panelEncuesta=null, estadoChat="normal";
 var SALUDO_DEF="¡Hola! Soy el asistente virtual de TIEN GAMES. Elegí una opción de abajo o escribime tu consulta.";
@@ -106,9 +106,8 @@ corriendo=true;
 while(cola.length){
 var m=cola.shift();
 escribiendo=true;forzar=true;pintar();
-await sleep(900+Math.min(2200,String(m.cuerpo||"").length*14));
-visibles[m.id]=true;escribiendo=false;forzar=true;pintar();
-if(cola.length)await sleep(350)}
+await sleep(120);
+visibles[m.id]=true;escribiendo=false;forzar=true;pintar();}
 corriendo=false}
 async function refrescar(){
 var r=await db.from("mensajes").select("id,de_admin,cuerpo,leido,created_at,bot").eq("user_id",uid).order("created_at",{ascending:true}).limit(200);
@@ -137,13 +136,18 @@ return !/(precio|precios|catalogo|catálogo|comprar|compra|pedido|pedidos|cancel
 }
 async function enviarTexto(txt){
 txt=String(txt||"").trim();if(!txt)return true;
-if(estadoChat==="survey_pending")return false;
-var er=box.querySelector(".er");er.textContent="";
+if(enviando||estadoChat==="survey_pending")return false;
+enviando=true;
+var er=box.querySelector(".er");
+er.textContent="";
+escribiendo=true;forzar=true;pintar();
+box.querySelectorAll(".qr button").forEach(function(b){b.disabled=true});
+try{
 var r;
 if(usarIA(txt)){
 r=await db.functions.invoke("asistente-chat",{body:{message:txt}});
 if(r.error||!r.data||!r.data.ok){
-er.textContent="El asistente está teniendo problemas. Intentá de nuevo.";
+er.textContent=(r.data&&r.data.error)||"El asistente está teniendo problemas. Intentá de nuevo.";
 return false;
 }
 }else{
@@ -156,7 +160,18 @@ return false;
 forzar=true;await refrescar();
 var pb=await db.from("perfiles").select("ban_tipo,ban_hasta").eq("id",uid).maybeSingle();
 if(pb.data&&(pb.data.ban_tipo==="permanente"||(pb.data.ban_tipo==="temporal"&&pb.data.ban_hasta&&new Date(pb.data.ban_hasta)>new Date())))location.reload();
-return true}
+return true;
+}catch(error){
+console.error("Error enviando mensaje:",error);
+er.textContent="No se pudo enviar. Revisá tu conexión e intentá otra vez.";
+return false;
+}finally{
+enviando=false;escribiendo=false;
+box.querySelectorAll(".qr button").forEach(function(b){b.disabled=estadoChat!=="normal"});
+env.disabled=!inp.value.trim();
+pintar();
+}
+}
 async function enviar(e){
 e.preventDefault();
 var v=inp.value.trim();if(!v)return;
