@@ -1,0 +1,28 @@
+ACTUALIZACIÓN DEL CHAT TIEN GAMES
+
+Incluye:
+- Solicitud de asesor desde el botón rápido "Hablar con un asesor".
+- Pausa del bot únicamente para el usuario que está siendo atendido.
+- Botón FINALIZAR CHAT en administración.
+- Al finalizar, el cliente recibe el aviso y la encuesta.
+- Encuesta 1–5 (Muy mala a Excelente), resolución y comentario.
+- Panel de rendimiento/encuestas dentro de la vista de chats de administración.
+
+INSTALACIÓN DE ARCHIVOS
+1. Descomprimí este ZIP en la raíz de tu proyecto tien-games.
+2. Aceptá reemplazar los archivos cuando Android/Termux lo pregunte.
+3. Subí los cambios a GitHub Pages como hacés normalmente.
+
+SUPABASE
+La migración de base de datos ya se aplicó al proyecto conectado.
+Se creó public.chat_atenciones, sus políticas RLS y tres RPC:
+- solicitar_asesor_chat()
+- admin_finalizar_chat(p_user)
+- enviar_encuesta_chat(p_atencion,p_rating,p_resolved,p_comment)
+
+También se integró la pausa por usuario en public.bot_chat().
+MIGRACION_CHAT.sql queda como referencia; no la ejecutes otra vez sin revisar el estado actual.
+
+IMPORTANTE
+El navegador debe cargar los archivos actualizados desde el sitio publicado. Después de subir,
+cerrá y volvé a abrir la web o recargá sin caché para probar el flujo.

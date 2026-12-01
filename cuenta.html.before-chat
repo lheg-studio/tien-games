@@ -1,0 +1,221 @@
+<!doctype html><html lang="es" translate="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08091b"><title>Mi cuenta | TIEN GAMES</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(70% 40% at 50% -5%,rgba(31,107,255,.45),transparent 70%),#050a1c;padding:16px}
+main{max-width:480px;margin:20px auto}
+a.back{display:inline-block;margin-bottom:14px;color:#19d9ff;text-decoration:none;font-weight:800}
+.box{background:linear-gradient(160deg,#0f1737,#090d22);border:1px solid rgba(31,107,255,.4);border-radius:22px;padding:22px}
+h1{margin:0 0 14px;font-size:1.7rem}h2{font-size:1.05rem;margin:18px 0 8px;color:#19d9ff}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+button,input{width:100%;padding:13px;margin:6px 0;border-radius:12px;border:1px solid #34436d;font:inherit}
+input{background:#090e20;color:#fff}
+button{background:linear-gradient(100deg,#19d9ff,#1f6bff);border:0;color:#fff;font-weight:800;cursor:pointer}
+button:disabled{opacity:.6}
+.tabs button{background:#10183a;border:1px solid #34436d;margin:0}.tabs button.on{background:#1f4fb8;border-color:#19d9ff}
+.g{background:#fff;color:#1f2430}.g b{color:#4285f4;margin-right:8px}
+.guest{background:transparent;border:1px solid #34436d;color:#aab5d1}
+.or{text-align:center;color:#6f7aa0;margin:12px 0 6px;font-size:.85rem}
+.hidden{display:none!important}
+#msg{color:#aab5d1;font-size:.9rem;min-height:1.2em}
+.o{padding:12px 0;border-top:1px solid rgba(255,255,255,.1);display:grid;gap:4px}
+.o span{color:#19d9ff;font-weight:800}.o small{color:#aab5d1}
+.st{text-transform:uppercase;display:inline-block;padding:3px 11px;border-radius:99px;font-size:.76rem;font-weight:800;font-style:normal;background:#b7791f}
+.st.c{background:#1f6bff}.st.e{background:#7c3aed}.st.d{background:#12a150}.st.x{background:#c0392b}
+#upd{color:#6f7aa0;font-size:.78rem}
+#wel{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle at 50% 45%,#0b2a6b,#050a1c 70%);overflow:hidden}
+#wel.on{display:flex;animation:wIn .4s ease}
+#wel.out{display:flex;animation:wOut .6s ease forwards}
+.ring{position:absolute;width:40px;height:40px;border-radius:50%;border:2px solid #19d9ff;box-shadow:0 0 30px #19d9ff;opacity:0;animation:rg 2.4s ease-out .2s infinite}
+.r2{animation-delay:1s;border-color:#7c3aed;box-shadow:0 0 30px #7c3aed}
+.wc{position:relative;padding:20px}
+.wc small{display:block;letter-spacing:.5em;color:#aab5d1;font-weight:700;opacity:0;animation:up .8s ease .3s forwards}
+.wc h2{margin:8px 0;font-size:clamp(2.2rem,12vw,3.4rem);letter-spacing:.04em;background:linear-gradient(100deg,#19d9ff,#1f6bff,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(31,107,255,.8));opacity:0;animation:pop .9s cubic-bezier(.2,1.4,.4,1) .7s forwards}
+.wc p{font-size:1.4rem;font-weight:800;margin:6px 0 0;opacity:0;animation:up .8s ease 1.4s forwards}
+@keyframes rg{0%{transform:scale(1);opacity:.9}100%{transform:scale(18);opacity:0}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@keyframes wIn{from{opacity:0}to{opacity:1}}
+@keyframes wOut{to{opacity:0}}
+#olv{font-size:.9rem;color:#aab5d1;margin:8px 0 0}#olv a{color:#19d9ff;font-weight:800}
+#ban h1{color:#ff6b6b}#ban .motivo{background:#0a1028;border:1px solid #34436d;border-radius:12px;padding:12px;margin:12px 0;color:#dfe6ff;overflow-wrap:anywhere}#ban a.wa{display:block;text-align:center;text-decoration:none;padding:13px;border-radius:12px;background:#12a150;color:#fff;font-weight:800;margin:10px 0}
+#delbox{margin-top:12px;padding:14px;border:1px solid #c0392b;border-radius:14px;background:rgba(192,57,43,.08)}#delbox p{margin:0 0 8px;color:#ffb4a8;font-size:.9rem}.dng{background:#c0392b!important}
+.aviso{color:#aab5d1;margin:0 0 14px;font-size:.92rem}.tienda{display:block;text-align:center;text-decoration:none;padding:13px;margin:10px 0;border-radius:12px;background:linear-gradient(100deg,#19d9ff,#1f6bff);color:#fff;font-weight:800}
+#gone h1{color:#ff6b6b}#gone p{color:#aab5d1}
+</style></head><body>
+<div id="wel"><div class="ring"></div><div class="ring r2"></div><div class="wc"><small>BIENVENIDO A</small><h2>TIEN GAMES</h2><p id="wn"></p></div></div>
+<main>
+<a class="back" href="index.html">← Volver a la tienda</a>
+<section class="box" id="auth">
+<h1>Mi cuenta</h1>
+<p class="aviso">Para usar TIEN GAMES necesitás una cuenta. Creala gratis en un minuto.</p>
+<div class="tabs"><button id="tabUp" class="on" type="button">Crear cuenta</button><button id="tabIn" type="button">Iniciar sesión</button></div>
+<form id="f">
+<input id="nm" type="text" maxlength="40" required placeholder="Tu nombre" autocomplete="name">
+<input id="em" type="email" required placeholder="Correo electrónico" autocomplete="email">
+<input id="pw" type="password" minlength="8" required placeholder="Contraseña (mínimo 8 caracteres)" autocomplete="new-password">
+<input id="pw2" type="password" minlength="8" required placeholder="Repetir contraseña" autocomplete="new-password">
+<button id="go" type="submit">Crear cuenta</button>
+</form>
+<p id="msg"></p>
+<p id="olv" class="hidden">¿Olvidaste tu contraseña? <a href="https://wa.me/595993420918?text=Hola%20TIEN%20GAMES%2C%20olvid%C3%A9%20mi%20contrase%C3%B1a%20de%20mi%20cuenta.%20%C2%BFMe%20ayudan%20a%20recuperarla%3F" target="_blank" rel="noopener">Escribinos por WhatsApp</a> · <a href="#" id="recOpen">Ya tengo mi código</a></p>
+<form id="rec" class="hidden">
+<h2>Recuperar mi cuenta</h2>
+<input id="rcEm" type="email" required placeholder="Tu correo" autocomplete="username">
+<input id="rcCo" type="text" required placeholder="Código de recuperación" autocomplete="one-time-code" autocapitalize="characters" maxlength="20">
+<input id="rcPw" type="password" minlength="8" required placeholder="Nueva contraseña (mínimo 8 caracteres)" autocomplete="new-password">
+<input id="rcPw2" type="password" minlength="8" required placeholder="Repetir nueva contraseña" autocomplete="new-password">
+<button id="rcGo" type="submit">Cambiar contraseña</button>
+<button id="rcNo" type="button" class="guest">Volver</button>
+<p id="rcMsg"></p>
+</form>
+
+</section>
+<section class="box hidden" id="me">
+<h1 id="hi">¡Hola!</h1><p id="who"></p>
+<a class="tienda" href="index.html">Entrar a la tienda</a>
+<h2>Mis pedidos</h2><button id="histBtn" type="button">Abrir historial de pedidos</button><div id="list">Cargando...</div>
+<p id="upd"></p>
+<button id="out" type="button">Cerrar sesión</button>
+<button id="del" class="guest" type="button">Eliminar mi cuenta</button>
+<div id="delbox" class="hidden"><p>Esta acción es permanente: se borra tu cuenta y tu perfil. Tus pedidos ya registrados se conservan en TIEN GAMES.</p><input id="delTxt" placeholder="Escribí ELIMINAR para confirmar" autocomplete="off"><button id="delOk" class="dng" type="button">Eliminar definitivamente</button><button id="delNo" class="guest" type="button">Cancelar</button><p id="delMsg"></p></div>
+
+</section>
+<section class="box hidden" id="ban">
+<h1 id="banT"></h1>
+<p id="banD"></p>
+<div class="motivo"><b>Motivo:</b> <span id="banM"></span></div>
+<a id="banW" class="wa" target="_blank" rel="noopener">Contactar por WhatsApp para solicitar el desbaneo</a>
+<button id="banOut" type="button">Cerrar sesión</button>
+</section>
+<section class="box hidden" id="gone">
+<h1 id="goneT"></h1>
+<p id="goneD"></p>
+<button id="goneNew" type="button">Crear una cuenta nueva</button>
+</section>
+</main>
+<script>
+(function(){
+var db=window.tgSupabase,$=function(i){return document.getElementById(i)},mode="up",timer,chan;
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function nombre(u){var m=u.user_metadata||{};return m.full_name||m.name||(u.email||"").split("@")[0]||"Gamer"}
+function cls(e){e=String(e||"").toUpperCase();if(e.indexOf("ENTREGADO")>-1)return"d";if(e.indexOf("CANCEL")>-1)return"x";if(e.indexOf("PROCESO")>-1)return"e";if(e.indexOf("PAGO")>-1)return"c";return"p"}
+function devId(){
+var k="tg_dev",v=null;
+try{v=localStorage.getItem(k)}catch(e){}
+if(!v){var m=document.cookie.match(/(?:^|; )tg_dev=([^;]+)/);if(m)v=m[1]}
+if(!v){v=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():("d"+Date.now().toString(36)+Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,12))}
+try{localStorage.setItem(k,v)}catch(e){}
+try{document.cookie="tg_dev="+v+";max-age=315360000;path=/;SameSite=Lax"}catch(e){}
+return v}
+async function crear(email,pw,nombre){
+var r=await db.functions.invoke("crear-cuenta",{body:{nombre:nombre,email:email,password:pw,website:"",dispositivo:devId()}});
+var d=r.data;
+if(r.error||!d||!d.ok){return {error:{message:(d&&d.codigo==="ya_existe")?"already registered":((d&&d.error)||"error")},data:{}}}
+var s=await db.auth.signInWithPassword({email:email,password:pw});
+if(s.error)return {error:s.error,data:{}};
+return {error:null,data:{user:s.data.user,session:s.data.session}}}
+function banActivo(p){return !!p&&(p.ban_tipo==="permanente"||(p.ban_tipo==="temporal"&&p.ban_hasta&&new Date(p.ban_hasta)>new Date()))}
+function mostrarBan(p,user){
+$("me").classList.add("hidden");$("auth").classList.add("hidden");$("ban").classList.remove("hidden");
+var perm=p.ban_tipo==="permanente";
+$("banT").textContent=perm?"Tu cuenta fue baneada permanentemente":"Tu cuenta fue baneada temporalmente";
+$("banD").textContent=perm?"Ya no podés usar esta cuenta.":"Podrás volver a usarla el "+new Date(p.ban_hasta).toLocaleString("es-PY")+".";
+$("banM").textContent=p.ban_motivo||"No se indicó un motivo.";
+$("banW").href="https://wa.me/595993420918?text="+encodeURIComponent("Hola TIEN GAMES, mi cuenta ("+(user.email||"")+") fue baneada. Quiero solicitar que la revisen y me la desbaneen.")}
+async function chequear(user){
+var r=await db.from("perfiles").select("ban_tipo,ban_hasta,ban_motivo").eq("id",user.id).maybeSingle();
+if(!r.error&&!r.data){eliminadaSesion(user);return}
+if(r.data&&banActivo(r.data)){mostrarBan(r.data,user);return}
+bienvenida(user);vivo(user)}
+function recAbrir(v){
+document.querySelector(".tabs").classList.toggle("hidden",v);
+$("f").classList.toggle("hidden",v);
+$("olv").classList.toggle("hidden",v);
+$("rec").classList.toggle("hidden",!v);
+$("msg").textContent="";$("rcMsg").textContent=""}
+function mostrarEliminada(motivo){
+$("me").classList.add("hidden");$("ban").classList.add("hidden");$("auth").classList.add("hidden");$("gone").classList.remove("hidden");
+$("goneT").textContent=motivo?"Tu cuenta fue eliminada de TIEN GAMES por correo inválido":"Esta cuenta ya no existe";
+$("goneD").textContent=motivo?"El correo con el que te registraste no es válido, por eso eliminamos tu cuenta. Podés crear una cuenta nueva con un correo real.":"Podés crear una cuenta nueva para seguir usando TIEN GAMES."}
+async function eliminadaSesion(user){
+var m=null;
+try{var q=await db.rpc("cuenta_eliminada",{p_correo:user.email});m=q.data}catch(e){}
+try{await db.auth.signOut()}catch(e){}
+mostrarEliminada(m)}
+async function revisarEliminada(email){
+try{var q=await db.rpc("cuenta_eliminada",{p_correo:email});if(q.data)mostrarEliminada(q.data)}catch(e){}}
+function setMode(m){mode=m;$("tabUp").classList.toggle("on",m==="up");$("tabIn").classList.toggle("on",m==="in");$("pw2").classList.toggle("hidden",m!=="up");$("nm").classList.toggle("hidden",m!=="up");$("pw2").required=m==="up";$("nm").required=m==="up";$("go").textContent=m==="up"?"Crear cuenta":"Iniciar sesión";$("pw").autocomplete=m==="up"?"new-password":"current-password";$("olv").classList.toggle("hidden",m!=="in");$("msg").textContent=""}
+function bienvenida(u){
+var k="tg_bienvenida_"+u.id;
+try{if(localStorage.getItem(k))return;localStorage.setItem(k,"1")}catch(e){}
+$("wn").textContent=nombre(u);var w=$("wel");w.className="on";
+function cerrar(){w.className="out";setTimeout(function(){w.className=""},600)}
+w.onclick=cerrar;setTimeout(cerrar,3800)}
+async function cargar(user){
+var r=await db.from("pedidos").select("*").eq("usuario_id",user.id).order("created_at",{ascending:false});
+if(r.error){$("list").textContent="No se pudieron cargar tus pedidos.";return}
+$("list").innerHTML=r.data.length?r.data.map(function(p){return '<div class="o"><b>'+esc(p.juego)+' · '+esc(p.paquete)+'</b><span>Gs. '+Number(p.precio).toLocaleString("es-PY")+'</span><div><em class="st '+cls(p.estado)+'">'+esc(p.estado)+'</em></div><small>'+esc(new Date(p.created_at).toLocaleString("es-PY"))+'</small></div>'}).join(""):"Todavía no tenés pedidos en esta cuenta.";
+$("upd").textContent="Actualizado "+new Date().toLocaleTimeString("es-PY",{hour:"2-digit",minute:"2-digit"})}
+function vivo(user){
+cargar(user);clearInterval(timer);timer=setInterval(function(){cargar(user)},10000);
+try{if(chan)db.removeChannel(chan);chan=db.channel("mis-pedidos").on("postgres_changes",{event:"*",schema:"public",table:"pedidos",filter:"usuario_id=eq."+user.id},function(){cargar(user)}).subscribe()}catch(e){}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)cargar(user)})}
+function showMe(user){try{localStorage.setItem("tg_cuenta","1")}catch(e){}
+$("auth").classList.add("hidden");$("me").classList.remove("hidden");
+$("hi").textContent="¡Hola, "+nombre(user)+"!";$("who").textContent=user.email||"";
+chequear(user)}
+$("f").addEventListener("submit",async function(e){
+e.preventDefault();
+if(!db){$("msg").textContent="No se pudo conectar. Intentá más tarde.";return}
+var email=$("em").value.trim(),pw=$("pw").value;
+$("go").disabled=true;$("msg").textContent="Procesando...";
+if(mode==="up"){
+if(pw!==$("pw2").value){$("msg").textContent="Las contraseñas no coinciden.";$("go").disabled=false;return}
+var a=await crear(email,pw,$("nm").value.trim());
+$("go").disabled=false;
+if(a.error){var ya=/already|registered/i.test(a.error.message||"");if(ya)setMode("in");$("msg").textContent=ya?"Ese correo ya tiene una cuenta. Iniciá sesión.":/rate limit|over_email/i.test(a.error.message||"")?"Hay muchos registros ahora mismo. Esperá unos minutos e intentá de nuevo.":"No se pudo crear la cuenta. Revisá los datos o probá otra contraseña.";return}
+if(a.data.user&&a.data.user.identities&&a.data.user.identities.length===0){setMode("in");$("msg").textContent="Ese correo ya tiene una cuenta. Iniciá sesión con tu contraseña.";return}try{localStorage.setItem("tg_cuenta","1")}catch(e){}if(a.data.session){showMe(a.data.user)}else{setMode("in");$("msg").textContent="Cuenta creada. Revisá tu correo para confirmarla y después iniciá sesión."}
+}else{
+var s=await db.auth.signInWithPassword({email:email,password:pw});
+$("go").disabled=false;
+if(s.error){$("msg").textContent="Correo o contraseña incorrectos.";revisarEliminada(email);return}
+showMe(s.data.user)}
+});
+$("out").onclick=async function(){await db.auth.signOut();location.reload()};
+$("goneNew").onclick=function(){$("gone").classList.add("hidden");$("auth").classList.remove("hidden");setMode("up")};
+$("recOpen").onclick=function(e){e.preventDefault();recAbrir(true)};
+$("rcNo").onclick=function(){recAbrir(false);setMode("in")};
+$("rec").addEventListener("submit",async function(e){
+e.preventDefault();
+var m=$("rcMsg"),em=$("rcEm").value.trim(),co=$("rcCo").value.trim(),p1=$("rcPw").value;
+if(p1!==$("rcPw2").value){m.textContent="Las contraseñas no coinciden.";return}
+$("rcGo").disabled=true;m.textContent="Verificando...";
+var r=await db.functions.invoke("recuperar-cuenta",{body:{email:em,codigo:co,password:p1}});
+var d=r.data;
+$("rcGo").disabled=false;
+if(r.error||!d||!d.ok){m.textContent=(d&&d.error)||"No se pudo cambiar la contraseña. Probá de nuevo.";return}
+var s=await db.auth.signInWithPassword({email:em,password:p1});
+if(s.error){recAbrir(false);setMode("in");$("msg").textContent="Contraseña cambiada. Ya podés iniciar sesión.";return}
+recAbrir(false);showMe(s.data.user)});
+
+$("del").onclick=function(){$("delbox").classList.remove("hidden");$("del").classList.add("hidden")};
+$("delNo").onclick=function(){$("delbox").classList.add("hidden");$("del").classList.remove("hidden");$("delMsg").textContent="";$("delTxt").value=""};
+$("delOk").onclick=async function(){
+var m=$("delMsg");
+if($("delTxt").value.trim().toUpperCase()!=="ELIMINAR"){m.textContent="Escribí ELIMINAR para confirmar.";return}
+$("delOk").disabled=true;m.textContent="Eliminando...";
+var r=await db.functions.invoke("eliminar-cuenta",{body:{confirmar:"ELIMINAR"}});
+var d=r.data;
+if(r.error||!d||!d.ok){$("delOk").disabled=false;m.textContent=(d&&d.error)||"No se pudo eliminar la cuenta. Probá de nuevo.";return}
+try{localStorage.removeItem("tg_cuenta")}catch(e){}
+try{await db.auth.signOut()}catch(e){}
+$("me").innerHTML='<h1>Cuenta eliminada</h1><p>Tu cuenta fue eliminada. Gracias por haber sido parte de TIEN GAMES.</p><a class="back" href="index.html">← Volver a la tienda</a>'};
+$("banOut").onclick=async function(){await db.auth.signOut();location.reload()};
+$("tabUp").onclick=function(){setMode("up")};$("tabIn").onclick=function(){setMode("in")};try{if(localStorage.getItem("tg_cuenta"))setMode("in")}catch(e){}
+(async function(){if(!db)return;var r=await db.auth.getSession();if(r.data.session)showMe(r.data.session.user)})();
+})();
+</script><script src="js/historial.js"></script>
+<script src="js/sorteo-cliente.js"></script>
+</body></html>

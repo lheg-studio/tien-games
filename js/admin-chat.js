@@ -17,11 +17,40 @@ if(r.error||!r.data)return null;
 chats=r.data;insignia();return chats}
 function crearOv(){
 ov=document.createElement("div");ov.id="tgm-ov";
-ov.innerHTML='<div class="hd"><button type="button" class="x" id="tgm-x">← Cerrar</button><div class="tt"><b id="tgm-t">Chats</b><small id="tgm-s"></small></div></div><div class="bd" id="tgm-b"></div><form class="fm" id="tgm-f" style="display:none"><input id="tgm-i" maxlength="1000" placeholder="Escribí tu respuesta..." autocomplete="off"><button type="submit">Enviar</button></form>';
+ov.innerHTML='<div class="hd"><button type="button" class="x" id="tgm-x">← Cerrar</button><div class="tt"><b id="tgm-t">Chats</b><small id="tgm-s"></small></div><button type="button" id="tgm-finish" style="display:none;background:#c0392b">FINALIZAR CHAT</button></div><div class="bd" id="tgm-b"></div><form class="fm" id="tgm-f" style="display:none"><input id="tgm-i" maxlength="1000" placeholder="Escribí tu respuesta..." autocomplete="off"><button type="submit">Enviar</button></form>';
 document.body.appendChild(ov);
 ov.querySelector("#tgm-x").onclick=function(){if(actual){actual=null;pintarLista()}else{ov.classList.remove("on")}};
 ov.querySelector("#tgm-b").addEventListener("click",function(e){var c=e.target.closest(".ch");if(c)abrirHilo(c.dataset.u)});
-ov.querySelector("#tgm-f").addEventListener("submit",enviar)}
+ov.querySelector("#tgm-f").addEventListener("submit",enviar);
+ov.querySelector("#tgm-finish").onclick=finalizarAtencion}
+async function resumenEncuestas(){
+var r=await db.from("chat_atenciones").select("advisor_id,rating,resolved,comment,finished_at").not("finished_at","is",null).order("finished_at",{ascending:false}).limit(500);
+if(r.error)return '<div class="c">No se pudieron cargar las encuestas.</div>';
+var rows=r.data||[],evaluadas=rows.filter(function(x){return x.rating!=null});
+var avg=evaluadas.length?evaluadas.reduce(function(a,x){return a+Number(x.rating)},0)/evaluadas.length:0;
+var yes=evaluadas.filter(function(x){return x.resolved==="yes"}).length;
+var partial=evaluadas.filter(function(x){return x.resolved==="partial"}).length;
+var no=evaluadas.filter(function(x){return x.resolved==="no"}).length;
+var asesores={};
+evaluadas.forEach(function(x){var k=x.advisor_id||"Sin asignar";if(!asesores[k])asesores[k]={n:0,sum:0};asesores[k].n++;asesores[k].sum+=Number(x.rating)});
+var top=Object.keys(asesores).map(function(k){return '<small>Asesor '+esc(k.slice(0,8))+' · '+asesores[k].n+' evaluación(es) · promedio '+(asesores[k].sum/asesores[k].n).toFixed(2)+'/5</small>'}).join("");
+var comments=evaluadas.filter(function(x){return x.comment&&x.comment.trim()}).slice(0,5).map(function(x){return '<small>★ '+x.rating+'/5 · '+esc(x.comment)+'</small>'}).join("");
+return '<div class="c" style="background:#10183a;border:1px solid #34436d;border-radius:14px;padding:12px;margin-bottom:12px"><b>📊 Rendimiento de atención</b><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px"><span>Atendidos: '+rows.length+'</span><span>Evaluados: '+evaluadas.length+'</span><span>Promedio: '+(evaluadas.length?avg.toFixed(2):"—")+'/5</span></div><small>Resuelto: '+yes+' · Parcial: '+partial+' · No resuelto: '+no+'</small>'+top+comments+'</div>'}
+async function finalizarAtencion(){
+if(!actual)return;
+if(!confirm("¿Finalizar la atención de este cliente? Se reactivará el bot y se enviará la encuesta."))return;
+var r=await db.rpc("admin_finalizar_chat",{p_user:actual});
+if(r.error){alert(r.error.message||"No se pudo finalizar la atención.");return}
+await cargarHilo(true);
+alert("Atención finalizada. Se envió la encuesta al cliente.");
+}
+async function estadoBotonFinalizar(){
+var b=ov.querySelector("#tgm-finish");if(!b)return;
+b.style.display="none";
+if(!actual)return;
+var r=await db.from("chat_atenciones").select("id").eq("user_id",actual).eq("status","active").limit(1).maybeSingle();
+b.style.display=r.data?"inline-block":"none";
+}
 async function pintarLista(){
 var d=await lista();
 var b=ov.querySelector("#tgm-b");
@@ -29,8 +58,10 @@ ov.querySelector("#tgm-x").textContent="← Cerrar";
 ov.querySelector("#tgm-t").textContent="Chats";
 ov.querySelector("#tgm-s").textContent="";
 ov.querySelector("#tgm-f").style.display="none";
+ov.querySelector("#tgm-finish").style.display="none";
 if(!d){b.innerHTML='<div class="vc">No se pudieron cargar los chats.</div>';return}
-b.innerHTML=d.length?d.map(function(c){return '<div class="ch" data-u="'+esc(c.user_id)+'"><div><b>'+esc(c.nombre||"Sin nombre")+'</b><small>'+esc(c.correo||"")+'</small><small>'+esc((c.ultimo||"").slice(0,70))+'</small></div>'+(c.no_leidos?'<span class="n">'+c.no_leidos+'</span>':'')+'</div>'}).join(""):'<div class="vc">Todavía no hay chats. Cuando un cliente escriba, aparece acá.</div>'}
+var stats=await resumenEncuestas();
+b.innerHTML=stats+(d.length?d.map(function(c){return '<div class="ch" data-u="'+esc(c.user_id)+'"><div><b>'+esc(c.nombre||"Sin nombre")+'</b><small>'+esc(c.correo||"")+'</small><small>'+esc((c.ultimo||"").slice(0,70))+'</small></div>'+(c.no_leidos?'<span class="n">'+c.no_leidos+'</span>':'')+'</div>'}).join(""):'<div class="vc">Todavía no hay chats. Cuando un cliente escriba, aparece acá.</div>')}
 async function abrirHilo(id,nombre,correo){
 actual=id;
 if(!nombre){var c=chats.filter(function(x){return x.user_id===id})[0];if(c){nombre=c.nombre;correo=c.correo}}
@@ -39,6 +70,7 @@ ov.querySelector("#tgm-x").textContent="← Chats";
 ov.querySelector("#tgm-t").textContent=nombre||"Cliente";
 ov.querySelector("#tgm-s").textContent=correo||"";
 ov.querySelector("#tgm-f").style.display="flex";
+await estadoBotonFinalizar();
 await cargarHilo(true)}
 async function cargarHilo(forzar){
 if(!actual)return;
