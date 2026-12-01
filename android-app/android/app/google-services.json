@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "330118987898",
+    "project_id": "tien-games-admin",
+    "storage_bucket": "tien-games-admin.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:330118987898:android:30226ff4fa20287d2afbc3",
+        "android_client_info": {
+          "package_name": "com.tiengames.admin"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA4ytodWdd_X2cvEmPLYJHyocpn4vjsb24"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

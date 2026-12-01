@@ -1,0 +1,11 @@
+{
+  "appId": "com.tiengames.admin",
+  "appName": "TIEN GAMES ADMIN",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": ["badge", "sound", "alert"]
+    }
+  }
+}

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">TIEN GAMES ADMIN</string>
+    <string name="title_activity_main">TIEN GAMES ADMIN</string>
+    <string name="package_name">com.tiengames.admin</string>
+    <string name="custom_url_scheme">com.tiengames.admin</string>
+</resources>

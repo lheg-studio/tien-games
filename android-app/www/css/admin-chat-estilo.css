@@ -1,0 +1,12 @@
+#tgm-ov{background:radial-gradient(70% 40% at 50% 0%,rgba(31,107,255,.18),transparent 70%),#050a1c}
+#tgm-ov .hd{background:linear-gradient(100deg,rgba(25,217,255,.1),rgba(31,107,255,.1));padding:14px}
+#tgm-ov .tt b{font-size:1.05rem}
+#tgm-ov .ch{border-radius:16px;padding:14px;transition:transform .15s,border-color .15s}
+#tgm-ov .ch:active{transform:scale(.985);border-color:#19d9ff}
+#tgm-ov .ch .n{box-shadow:0 0 10px rgba(255,77,77,.6)}
+#tgm-ov .m{padding:10px 13px 7px;border-radius:18px;margin:5px 0;max-width:80%;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#tgm-ov .m.ad{background:linear-gradient(135deg,#1f6bff,#1a54d6);border-bottom-right-radius:6px}
+#tgm-ov .m.cl{background:#111a3d;border-bottom-left-radius:6px}
+#tgm-ov .m small{text-align:right}
+#tgm-ov .fm input{border-radius:99px;padding:13px 16px}
+#tgm-ov .fm button{border-radius:99px;padding:0 20px}
