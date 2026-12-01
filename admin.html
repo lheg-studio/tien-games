@@ -21,7 +21,7 @@ input,select{background:#090e20;color:white}
 button{background:#1769e0;color:white;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.6;cursor:wait}
 .hidden{display:none!important}
-.admin-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.admin-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
 .admin-tabs button{margin:0}
 .admin-tabs button.active{background:#284b83;border-color:#65a5ff}
 .top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
@@ -42,6 +42,29 @@ button:disabled{opacity:.6;cursor:wait}
 <link rel="stylesheet" href="css/admin-pro.css">
 <link rel="stylesheet" href="css/admin-orden.css">
 <link rel="stylesheet" href="css/admin-chat-estilo.css">
+<style id="tien-admin-modern">
+:root{color-scheme:dark;--tg-bg:#070b16;--tg-panel:rgba(16,25,45,.82);--tg-panel-2:#111d34;--tg-line:rgba(125,164,225,.18);--tg-blue:#55a4ff;--tg-cyan:#54e0ee;--tg-text:#edf4ff;--tg-muted:#9aacc8;--tg-shadow:0 18px 55px rgba(0,0,0,.28)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{min-height:100vh;margin:0;padding:clamp(12px,2.5vw,30px);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--tg-text);background:radial-gradient(ellipse at 12% 0%,rgba(37,105,204,.22),transparent 38%),radial-gradient(ellipse at 95% 12%,rgba(35,192,214,.11),transparent 32%),linear-gradient(145deg,#070b16,#0a1020 55%,#070b16);background-attachment:fixed;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;background-image:linear-gradient(rgba(120,160,220,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(120,160,220,.07) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent 82%)}
+main{position:relative;z-index:1;width:min(100%,1440px);margin:clamp(8px,2vw,28px) auto}
+.card{position:relative;min-width:0;padding:clamp(17px,2.4vw,28px);margin-bottom:20px;border:1px solid var(--tg-line);border-radius:22px;background:linear-gradient(145deg,rgba(19,31,54,.92),rgba(10,17,32,.94));box-shadow:var(--tg-shadow);backdrop-filter:blur(16px);animation:tgRise .55s cubic-bezier(.2,.75,.25,1) both}
+.card:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(120deg,rgba(255,255,255,.035),transparent 35%)}
+h1{margin:0 0 8px;color:#f4f8ff;font-size:clamp(25px,3vw,36px);letter-spacing:-.04em}h2{margin:0;font-size:clamp(18px,2vw,23px);letter-spacing:-.025em}h3,h4{color:#e8f2ff}.muted{color:var(--tg-muted)}.small{font-size:13px;line-height:1.55}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.top>div{min-width:0}.top button{width:auto;min-width:130px}
+input,select,button{font:inherit;border-radius:12px}input,select{width:100%;min-width:0;padding:13px 15px;margin:7px 0;color:var(--tg-text);background:rgba(5,12,25,.82);border:1px solid rgba(130,165,220,.24);outline:none;transition:border-color .2s,box-shadow .2s,transform .2s}input:focus,select:focus{border-color:var(--tg-blue);box-shadow:0 0 0 3px rgba(85,164,255,.13)}input::placeholder{color:#7487a6}button{width:100%;min-height:43px;padding:11px 16px;margin:7px 0;color:#061326;font-weight:800;letter-spacing:.01em;background:linear-gradient(110deg,#68b2ff,#57d7e8);border:1px solid rgba(155,213,255,.5);box-shadow:0 7px 20px rgba(44,139,225,.18);cursor:pointer;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}button:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 10px 25px rgba(44,139,225,.27)}button:active{transform:translateY(0) scale(.985)}button:disabled{opacity:.55;cursor:wait;transform:none}.hidden{display:none!important}
+.login-card{max-width:480px;margin:clamp(28px,8vh,90px) auto;padding:clamp(24px,4vw,38px);border-color:rgba(85,164,255,.3);box-shadow:0 25px 80px rgba(0,0,0,.4),0 0 55px rgba(46,130,220,.09)}.login-card h1{color:#fff}.login-card h1:before{content:"◈";display:inline-grid;place-items:center;width:38px;height:38px;margin-right:10px;border-radius:12px;color:#071426;background:linear-gradient(135deg,#65b7ff,#53e0e9);font-size:22px;vertical-align:4px}.login-card form{margin-top:22px}
+#dashboard>.card:first-child{border-color:rgba(85,164,255,.28);background:linear-gradient(110deg,rgba(21,48,83,.95),rgba(12,24,43,.92) 65%,rgba(13,43,58,.9))}#dashboard>.card:first-child .top{align-items:center}#dashboard>.card:first-child .muted{margin-bottom:0}#logout{background:rgba(255,255,255,.07);border:1px solid var(--tg-line);color:#dceaff;box-shadow:none}
+.admin-tabs{position:sticky;top:8px;z-index:5;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;padding:9px;margin:0 0 18px;border:1px solid var(--tg-line);border-radius:17px;background:rgba(8,15,29,.88);backdrop-filter:blur(16px);box-shadow:0 12px 30px rgba(0,0,0,.2)}.admin-tabs button{min-height:48px;margin:0;color:#a9bddb;background:transparent;border:1px solid transparent;box-shadow:none}.admin-tabs button:hover{color:#fff;background:rgba(78,139,213,.12)}.admin-tabs button.active{color:#fff;border-color:rgba(92,171,255,.4);background:linear-gradient(110deg,rgba(48,112,190,.45),rgba(36,174,194,.18));box-shadow:inset 0 0 22px rgba(74,159,238,.1),0 0 18px rgba(67,151,234,.1)}
+#ordersTab,#productsTab,#ipsTab{animation:tgFade .28s ease both}.order{min-width:0;padding:18px 0;border-bottom:1px solid rgba(130,165,220,.13)}.order:last-child{border-bottom:0}.order p{margin:7px 0;overflow-wrap:anywhere}.order strong,.status{color:#8dc5ff}.reference{color:#9eb5d5;overflow-wrap:anywhere}.error{color:#ff929e}.success{color:#78e5ad}
+#orders,#productsList,#ipsList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:13px;align-items:start}#orders:empty,#productsList:empty,#ipsList:empty{display:block}.ord,.prod{height:100%;padding:18px;border:1px solid rgba(130,165,220,.17);border-radius:17px;background:linear-gradient(145deg,rgba(19,34,58,.78),rgba(10,19,35,.88));transition:transform .2s,border-color .2s,box-shadow .2s}.ord:hover,.prod:hover{transform:translateY(-3px);border-color:rgba(91,169,255,.42);box-shadow:0 12px 28px rgba(0,0,0,.2)}.ord-top,.ord-main,.ord-meta,.ord-act,.prod-top,.prod-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.ord-who{display:grid;gap:4px;min-width:0}.ord-date{font-size:12px;color:var(--tg-muted)}.ord-main{margin:15px 0}.ord-item{font-weight:750}.ord-price,.prod-price{color:#83e8c0;font-size:19px;font-weight:850}.ord-meta{justify-content:flex-start;color:var(--tg-muted);font-size:12px}.ord-meta span{overflow-wrap:anywhere}.ord-act{margin-top:12px}.ord-act select{flex:1 1 160px;max-width:none}.ord-act button{flex:0 1 120px;width:auto}.ord-badge,.prod-st{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:.08em;background:rgba(96,166,255,.13);color:#9bcaff}.ord-badge.d{background:rgba(56,205,139,.13);color:#76e6ac}.ord-badge.x{background:rgba(255,99,117,.13);color:#ff9eaa}.ord-badge.e{background:rgba(255,190,87,.13);color:#ffd18b}.prod-head{grid-column:1/-1;margin:14px 0 0;color:#75baff;font-size:12px;letter-spacing:.15em}.prod h3{margin:12px 0 5px}.prod-actions{margin-top:12px}.prod-actions button{flex:1 1 120px}.prod-actions button.off{color:#ffd5dc;background:linear-gradient(110deg,#713b51,#9a4c5b)}.prod-actions button.on{color:#04251b;background:linear-gradient(110deg,#54d99b,#75e5c0)}
+#productForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;align-items:end;margin-top:18px}#productForm label{align-self:end;color:#b9cce8;font-size:13px;font-weight:700}#productForm input,#productForm select{margin-top:4px}#productForm button{grid-column:span 1}#productForm #productId{display:none}
+#ipsList>.order{grid-column:1/-1;width:100%}#ipsList .order .order{margin-top:8px;padding:13px;border:1px solid rgba(130,165,220,.12);border-radius:12px;background:rgba(4,11,23,.45)}
+#count,#productCount,#ipCount{padding:8px 0}.status{font-size:12px}
+@keyframes tgRise{from{opacity:0;transform:translateY(16px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes tgFade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){body{padding:10px}main{margin:8px auto}.card{border-radius:17px}.admin-tabs{top:5px;grid-template-columns:repeat(2,minmax(0,1fr))}.admin-tabs button:last-child{grid-column:1/-1}#orders,#productsList{grid-template-columns:1fr}.top button{width:100%}#productForm{grid-template-columns:1fr}#productForm button{grid-column:1}}
+@media(max-width:420px){.ord-act{display:grid;grid-template-columns:1fr}.ord-act button{width:100%;max-width:none}.ord-main{align-items:flex-start;flex-direction:column}.login-card{margin-top:28px}.admin-tabs{gap:6px;padding:6px}.admin-tabs button{font-size:11px;padding:9px 6px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
 </head>
 <body>
 <main>
@@ -71,7 +94,7 @@ button:disabled{opacity:.6;cursor:wait}
 <nav class="admin-tabs" aria-label="Secciones administrativas">
   <button id="ordersTabButton" class="active" type="button">PEDIDOS</button>
   <button id="productsTabButton" type="button">PRODUCTOS</button>
-  <button id="ipsTabButton" type="button">CONTROL DE IP</button>
+  <button id="ipsTabButton" type="button">HISTORIAL DE IP</button>
 </nav>
 
 <section id="ordersTab">
@@ -132,13 +155,14 @@ button:disabled{opacity:.6;cursor:wait}
   <div class="card">
     <div class="top">
       <div>
-        <h2>Historial de direcciones IP</h2>
-        <p class="muted small">Registros de conexiones de usuarios.</p>
+        <h2>Historial de IP por usuario</h2>
+        <p class="muted small">Registros almacenados en Supabase. Solo visible para administradores.</p>
       </div>
-      <button id="refreshIps" type="button">Actualizar IP</button>
+      <button id="refreshIPs" type="button">Actualizar IPs</button>
     </div>
-    <p id="ipsCount" class="muted small"></p>
-    <div id="ipsList">Cargando registros...</div>
+    <input id="ipSearch" type="search" placeholder="Buscar por usuario, IP o dispositivo...">
+    <p id="ipCount" class="muted small"></p>
+    <div id="ipsList">Cargando historial...</div>
   </div>
 </section>
 </section>
@@ -262,57 +286,11 @@ async function loadOrders(){
   renderOrders();
 }
 
-async function loadIps(){
-  const list = document.getElementById("ipsList");
-  const count = document.getElementById("ipsCount");
-  const button = document.getElementById("refreshIps");
-
-  list.textContent = "Consultando Supabase...";
-  button.disabled = true;
-
-  const {data,error} = await db.rpc("admin_ips");
-
-  button.disabled = false;
-
-  if(error){
-    list.textContent = "No se pudieron cargar las IP. " + error.message;
-    count.textContent = "";
-    console.error("Error admin_ips:", error);
-    return;
-  }
-
-  let records = data;
-  if(typeof records === "string"){
-    try { records = JSON.parse(records); }
-    catch { records = []; }
-  }
-
-  if(!Array.isArray(records)) records = [];
-
-  count.textContent = records.length + " registro(s) encontrados";
-
-  if(!records.length){
-    list.textContent = "Todavía no hay registros de IP guardados.";
-    return;
-  }
-
-  list.innerHTML = records.map(r => `
-    <article class="order">
-      <p><strong>Usuario:</strong> ${escapeText(r.user_id || "No disponible")}</p>
-      <p><strong>IP:</strong> ${escapeText(r.ip || "No disponible")}</p>
-      <p><strong>Fecha:</strong> ${escapeText(formatDate(r.created_at))}</p>
-      <p><strong>Navegador:</strong> ${escapeText(r.user_agent || "No disponible")}</p>
-      <p><strong>Registros de esta IP:</strong> ${escapeText(r.veces_ip ?? 0)}</p>
-    </article>
-  `).join("");
-}
-
 async function showDashboard(){
   login.classList.add("hidden");
   dashboard.classList.remove("hidden");
   await loadOrders();
   await loadProducts();
-  await loadIps();
 }
 
 document.getElementById("loginForm").addEventListener("submit",async e=>{
@@ -561,29 +539,98 @@ document.getElementById("cancelProductEdit").addEventListener("click", () => {
 
 document.getElementById("refreshProducts").addEventListener("click", loadProducts);
 
+const ipsTab = document.getElementById("ipsTab");
+const ipsList = document.getElementById("ipsList");
+const ipSearch = document.getElementById("ipSearch");
+const ipCount = document.getElementById("ipCount");
+const refreshIPs = document.getElementById("refreshIPs");
 const ordersTab = document.getElementById("ordersTab");
 const productsTab = document.getElementById("productsTab");
 const ordersTabButton = document.getElementById("ordersTabButton");
 const productsTabButton = document.getElementById("productsTabButton");
-const ipsTab = document.getElementById("ipsTab");
 const ipsTabButton = document.getElementById("ipsTabButton");
+let ipRecords = [];
+
+function renderIPs(){
+  const term = ipSearch.value.trim().toLowerCase();
+  const filtered = ipRecords.filter(r => [
+    r.user_id, r.ip, r.user_agent, r.created_at
+  ].some(v => String(v ?? "").toLowerCase().includes(term)));
+
+  const users = new Map();
+  filtered.forEach(r => {
+    const key = r.user_id || "Usuario sin ID";
+    if(!users.has(key)) users.set(key, []);
+    users.get(key).push(r);
+  });
+
+  ipCount.textContent = `${filtered.length} registro(s) · ${users.size} usuario(s) con coincidencias · ${ipRecords.length} registro(s) totales`;
+  if(!filtered.length){
+    ipsList.textContent = ipRecords.length
+      ? "No hay registros que coincidan con la búsqueda."
+      : "Todavía no hay registros de IP guardados en Supabase.";
+    return;
+  }
+
+  ipsList.innerHTML = [...users.entries()].map(([userId, rows]) => `
+    <article class="order">
+      <div class="top">
+        <strong>Usuario</strong>
+        <span class="status">${rows.length} IP(s) registrada(s)</span>
+      </div>
+      <p class="reference">${escapeText(userId)}</p>
+      ${rows.map(r => `
+        <div class="order" style="padding:12px 0">
+          <p><strong>IP:</strong> ${escapeText(r.ip || "No disponible")}</p>
+          <p><strong>Fecha:</strong> ${escapeText(formatDate(r.created_at))}</p>
+          <p class="small muted"><strong>Dispositivo:</strong> ${escapeText(r.user_agent || "No disponible")}</p>
+        </div>
+      `).join("")}
+    </article>
+  `).join("");
+}
+
+async function loadIPs(){
+  ipsList.textContent = "Consultando historial en Supabase...";
+  refreshIPs.disabled = true;
+  const {data,error} = await db.rpc("admin_ips");
+  refreshIPs.disabled = false;
+
+  if(error){
+    console.error("Error al consultar admin_ips:", error);
+    ipsList.textContent = "No se pudo consultar el historial. Verificá que tu sesión siga activa y que la función admin_ips esté disponible.";
+    ipCount.textContent = "";
+    return;
+  }
+
+  let rows = data;
+  if(typeof rows === "string"){
+    try { rows = JSON.parse(rows); } catch { rows = []; }
+  }
+  if(rows && !Array.isArray(rows) && Array.isArray(rows.data)) rows = rows.data;
+  ipRecords = Array.isArray(rows) ? rows : [];
+  ipRecords.sort((a,b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+  renderIPs();
+}
+
+ipSearch.addEventListener("input", renderIPs);
+refreshIPs.addEventListener("click", loadIPs);
 
 function showAdminTab(tab){
-  ordersTab.classList.toggle("hidden", tab !== "orders");
-  productsTab.classList.toggle("hidden", tab !== "products");
+  const showOrders = tab === "orders";
+  const showProducts = tab === "products";
+  ordersTab.classList.toggle("hidden", !showOrders);
+  productsTab.classList.toggle("hidden", !showProducts);
   ipsTab.classList.toggle("hidden", tab !== "ips");
-
-  ordersTabButton.classList.toggle("active", tab === "orders");
-  productsTabButton.classList.toggle("active", tab === "products");
+  ordersTabButton.classList.toggle("active", showOrders);
+  productsTabButton.classList.toggle("active", showProducts);
   ipsTabButton.classList.toggle("active", tab === "ips");
-
-  if(tab === "ips") loadIps();
+  if(tab === "ips") loadIPs();
 }
 
 ordersTabButton.addEventListener("click", () => showAdminTab("orders"));
 productsTabButton.addEventListener("click", () => showAdminTab("products"));
 ipsTabButton.addEventListener("click", () => showAdminTab("ips"));
-document.getElementById("refreshIps").addEventListener("click", loadIps);
 
 (async()=>{
   if(!db){
