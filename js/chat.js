@@ -132,12 +132,27 @@ if(txt&&!inp.value){inp.value=txt;env.disabled=false}
 forzar=true;cargarInfo();refrescar();
 setTimeout(function(){inp.focus()},80)}
 function cerrar(){abierto=false;box.classList.remove("on");btn.style.display="";insignia()}
+function usarIA(txt){
+return !/(precio|precios|catalogo|catálogo|comprar|compra|pedido|pedidos|cancelar|cancelación|cancelacion|diamantes|recarga|recargar|cupón|cupon|sorteo|asesor|pagar|pago|transferencia)/i.test(txt);
+}
 async function enviarTexto(txt){
 txt=String(txt||"").trim();if(!txt)return true;
 if(estadoChat==="survey_pending")return false;
 var er=box.querySelector(".er");er.textContent="";
-var r=await db.from("mensajes").insert({user_id:uid,de_admin:false,cuerpo:txt});
-if(r.error){er.textContent=/demasiados/i.test(r.error.message||"")?"Enviaste muchos mensajes. Esperá un rato.":"No se pudo enviar. Probá de nuevo.";return false}
+var r;
+if(usarIA(txt)){
+r=await db.functions.invoke("asistente-chat",{body:{message:txt}});
+if(r.error||!r.data||!r.data.ok){
+er.textContent="El asistente está teniendo problemas. Intentá de nuevo.";
+return false;
+}
+}else{
+r=await db.from("mensajes").insert({user_id:uid,de_admin:false,cuerpo:txt});
+if(r.error){
+er.textContent=/demasiados/i.test(r.error.message||"")?"Enviaste muchos mensajes. Esperá un rato.":"No se pudo enviar. Probá de nuevo.";
+return false;
+}
+}
 forzar=true;await refrescar();
 var pb=await db.from("perfiles").select("ban_tipo,ban_hasta").eq("id",uid).maybeSingle();
 if(pb.data&&(pb.data.ban_tipo==="permanente"||(pb.data.ban_tipo==="temporal"&&pb.data.ban_hasta&&new Date(pb.data.ban_hasta)>new Date())))location.reload();
