@@ -37,6 +37,13 @@ button:disabled{opacity:.6;cursor:wait}
 .success{color:#80e6a2}
 .small{font-size:13px}
 @media(min-width:650px){.login-card{max-width:470px;margin:60px auto}}
+#archiveSecret{position:fixed;inset:0;z-index:9999;background:rgba(3,6,20,.97);overflow:auto;padding:16px}
+#archiveSecret .card{max-width:1000px;margin:28px auto;border-color:#5476bd;box-shadow:0 20px 80px #0009}
+.archive-order{padding:14px 0;border-bottom:1px solid #303956}
+.archive-order:last-child{border-bottom:0}
+.archive-order strong{color:#8dbaff}
+.archive-meta{display:flex;gap:12px;flex-wrap:wrap;color:#aab5d1;font-size:12px;margin-top:7px}
+#secretLogo{cursor:default;user-select:none}
 </style>
 <link rel="stylesheet" href="css/admin-glass.css">
 <link rel="stylesheet" href="css/admin-pro.css">
@@ -60,7 +67,7 @@ button:disabled{opacity:.6;cursor:wait}
 <div class="card">
 <div class="top">
 <div>
-<h1>Panel administrativo</h1>
+<h1 id="secretLogo" title="TIEN GAMES">Panel administrativo</h1>
 <p class="muted">Gestión de pedidos de TIEN GAMES</p>
 </div>
 <button id="logout" type="button">Cerrar sesión</button>
@@ -71,7 +78,6 @@ button:disabled{opacity:.6;cursor:wait}
 <nav class="admin-tabs" aria-label="Secciones administrativas">
   <button id="ordersTabButton" class="active" type="button">PEDIDOS</button>
   <button id="productsTabButton" type="button">PRODUCTOS</button>
-  <button id="ipsTabButton" type="button">CONTROL DE IP</button>
 </nav>
 
 <section id="ordersTab">
@@ -128,17 +134,17 @@ button:disabled{opacity:.6;cursor:wait}
 </div>
 </section>
 
-<section id="ipsTab" class="hidden">
+<!-- Ventana oculta de pedidos archivados: se abre con 5 toques en el título -->
+<section id="archiveSecret" class="hidden" aria-hidden="true">
   <div class="card">
     <div class="top">
-      <div>
-        <h2>Historial de direcciones IP</h2>
-        <p class="muted small">Registros de conexiones de usuarios.</p>
-      </div>
-      <button id="refreshIps" type="button">Actualizar IP</button>
+      <div><h2>🗄️ Archivo privado de pedidos</h2><p class="muted small">Solo administradores · Pedidos conservados después de 7 días</p></div>
+      <button id="closeArchive" type="button">Cerrar archivo</button>
     </div>
-    <p id="ipsCount" class="muted small"></p>
-    <div id="ipsList">Cargando registros...</div>
+    <input id="archiveSearch" type="search" placeholder="Buscar cliente, referencia, juego o paquete...">
+    <p id="archiveCount" class="muted small"></p>
+    <div id="archiveOrders">Cargando archivo...</div>
+    <button id="refreshArchive" type="button">Actualizar archivo</button>
   </div>
 </section>
 </section>
@@ -262,57 +268,11 @@ async function loadOrders(){
   renderOrders();
 }
 
-async function loadIps(){
-  const list = document.getElementById("ipsList");
-  const count = document.getElementById("ipsCount");
-  const button = document.getElementById("refreshIps");
-
-  list.textContent = "Consultando Supabase...";
-  button.disabled = true;
-
-  const {data,error} = await db.rpc("admin_ips");
-
-  button.disabled = false;
-
-  if(error){
-    list.textContent = "No se pudieron cargar las IP. " + error.message;
-    count.textContent = "";
-    console.error("Error admin_ips:", error);
-    return;
-  }
-
-  let records = data;
-  if(typeof records === "string"){
-    try { records = JSON.parse(records); }
-    catch { records = []; }
-  }
-
-  if(!Array.isArray(records)) records = [];
-
-  count.textContent = records.length + " registro(s) encontrados";
-
-  if(!records.length){
-    list.textContent = "Todavía no hay registros de IP guardados.";
-    return;
-  }
-
-  list.innerHTML = records.map(r => `
-    <article class="order">
-      <p><strong>Usuario:</strong> ${escapeText(r.user_id || "No disponible")}</p>
-      <p><strong>IP:</strong> ${escapeText(r.ip || "No disponible")}</p>
-      <p><strong>Fecha:</strong> ${escapeText(formatDate(r.created_at))}</p>
-      <p><strong>Navegador:</strong> ${escapeText(r.user_agent || "No disponible")}</p>
-      <p><strong>Registros de esta IP:</strong> ${escapeText(r.veces_ip ?? 0)}</p>
-    </article>
-  `).join("");
-}
-
 async function showDashboard(){
   login.classList.add("hidden");
   dashboard.classList.remove("hidden");
   await loadOrders();
   await loadProducts();
-  await loadIps();
 }
 
 document.getElementById("loginForm").addEventListener("submit",async e=>{
@@ -388,6 +348,50 @@ area.addEventListener("click",async e=>{
   result.className = "small success";
   await loadOrders();
 });
+
+// Archivo secreto: 5 toques rápidos en el título del panel. La seguridad real la aplica RLS en Supabase.
+const archiveSecret = document.getElementById("archiveSecret");
+const archiveOrders = document.getElementById("archiveOrders");
+const archiveCount = document.getElementById("archiveCount");
+const archiveSearch = document.getElementById("archiveSearch");
+let archivedRows = [];
+let secretTaps = [];
+
+function renderArchive(){
+  const term = archiveSearch.value.trim().toLowerCase();
+  const rows = archivedRows.filter(p => [p.id,p.cliente_nombre,p.cliente_contacto,p.juego,p.paquete,p.jugador_id,p.estado]
+    .some(v => String(v ?? "").toLowerCase().includes(term)));
+  archiveCount.textContent = `${rows.length} pedido(s) mostrado(s) · ${archivedRows.length} archivado(s)`;
+  if(!rows.length){ archiveOrders.textContent = archivedRows.length ? "No hay coincidencias." : "Todavía no hay pedidos archivados."; return; }
+  archiveOrders.innerHTML = rows.map(p => `
+    <article class="archive-order">
+      <div class="top"><strong>${escapeText(p.cliente_nombre || "Cliente")}</strong><span class="status">${escapeText(String(p.estado || "").toUpperCase())}</span></div>
+      <p>${escapeText(p.juego)} · ${escapeText(p.paquete)} — <b>Gs. ${Number(p.precio || 0).toLocaleString("es-PY")}</b></p>
+      <div class="archive-meta"><span>Fecha: ${escapeText(formatDate(p.created_at))}</span><span>Archivado: ${escapeText(formatDate(p.archivado_en))}</span><span>Jugador: ${escapeText(p.jugador_id || "No corresponde")}</span><span>Ref. ${escapeText(String(p.id).slice(0,8).toUpperCase())}</span></div>
+    </article>`).join("");
+}
+
+async function loadArchive(){
+  archiveOrders.textContent = "Cargando archivo...";
+  const {data,error} = await db.from("pedidos_archivados").select("*").order("created_at",{ascending:false}).limit(1000);
+  if(error){ archiveOrders.textContent = "No se pudo abrir el archivo. Verificá los permisos de administrador."; console.error(error); return; }
+  archivedRows = data || []; renderArchive();
+}
+
+function openArchive(){
+  archiveSecret.classList.remove("hidden");
+  archiveSecret.setAttribute("aria-hidden","false");
+  loadArchive();
+}
+function closeArchive(){ archiveSecret.classList.add("hidden"); archiveSecret.setAttribute("aria-hidden","true"); }
+document.getElementById("secretLogo").addEventListener("click", () => {
+  const now = Date.now(); secretTaps = secretTaps.filter(t => now - t < 2500); secretTaps.push(now);
+  if(secretTaps.length >= 5){ secretTaps = []; openArchive(); }
+});
+document.getElementById("closeArchive").addEventListener("click",closeArchive);
+document.getElementById("refreshArchive").addEventListener("click",loadArchive);
+archiveSearch.addEventListener("input",renderArchive);
+archiveSecret.addEventListener("click",e => { if(e.target === archiveSecret) closeArchive(); });
 
 const productForm = document.getElementById("productForm");
 const productMessage = document.getElementById("productMessage");
@@ -565,25 +569,19 @@ const ordersTab = document.getElementById("ordersTab");
 const productsTab = document.getElementById("productsTab");
 const ordersTabButton = document.getElementById("ordersTabButton");
 const productsTabButton = document.getElementById("productsTabButton");
-const ipsTab = document.getElementById("ipsTab");
-const ipsTabButton = document.getElementById("ipsTabButton");
 
 function showAdminTab(tab){
-  ordersTab.classList.toggle("hidden", tab !== "orders");
-  productsTab.classList.toggle("hidden", tab !== "products");
-  ipsTab.classList.toggle("hidden", tab !== "ips");
+  const showOrders = tab === "orders";
 
-  ordersTabButton.classList.toggle("active", tab === "orders");
-  productsTabButton.classList.toggle("active", tab === "products");
-  ipsTabButton.classList.toggle("active", tab === "ips");
+  ordersTab.classList.toggle("hidden", !showOrders);
+  productsTab.classList.toggle("hidden", showOrders);
 
-  if(tab === "ips") loadIps();
+  ordersTabButton.classList.toggle("active", showOrders);
+  productsTabButton.classList.toggle("active", !showOrders);
 }
 
 ordersTabButton.addEventListener("click", () => showAdminTab("orders"));
 productsTabButton.addEventListener("click", () => showAdminTab("products"));
-ipsTabButton.addEventListener("click", () => showAdminTab("ips"));
-document.getElementById("refreshIps").addEventListener("click", loadIps);
 
 (async()=>{
   if(!db){

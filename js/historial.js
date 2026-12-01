@@ -34,9 +34,12 @@ ov.querySelector("#tgh-l").innerHTML=html}
 async function cargar(){
 var s=await db.auth.getSession();
 var u=s.data&&s.data.session&&s.data.session.user;if(!u)return;
-var r=await db.from("pedidos").select("id,created_at,juego,paquete,precio,estado").eq("usuario_id",u.id).order("created_at",{ascending:false});
-if(r.error){ov.querySelector("#tgh-l").innerHTML='<div class="vc">No se pudieron cargar tus pedidos.</div>';return}
-rows=r.data||[];dibujar()}
+var [r,a]=await Promise.all([
+ db.from("pedidos").select("id,created_at,juego,paquete,precio,estado").eq("usuario_id",u.id),
+ db.from("pedidos_archivados").select("id,created_at,juego,paquete,precio,estado,archivado_en").eq("usuario_id",u.id)
+]);
+if(r.error && a.error){ov.querySelector("#tgh-l").innerHTML='<div class="vc">No se pudieron cargar tus pedidos.</div>';return}
+rows=[...(r.data||[]),...(a.data||[])].sort(function(x,y){return new Date(y.created_at||0)-new Date(x.created_at||0)});dibujar()}
 function cerrar(){if(ov)ov.classList.remove("on");clearInterval(timer);document.documentElement.style.overflow=""}
 btn.addEventListener("click",function(){
 if(!ov){
