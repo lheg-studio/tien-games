@@ -71,6 +71,7 @@ button:disabled{opacity:.6;cursor:wait}
 <nav class="admin-tabs" aria-label="Secciones administrativas">
   <button id="ordersTabButton" class="active" type="button">PEDIDOS</button>
   <button id="productsTabButton" type="button">PRODUCTOS</button>
+  <button id="ipsTabButton" type="button">CONTROL DE IP</button>
 </nav>
 
 <section id="ordersTab">
@@ -125,6 +126,20 @@ button:disabled{opacity:.6;cursor:wait}
   <p id="productCount" class="muted small"></p>
   <div id="productsList">Cargando productos...</div>
 </div>
+</section>
+
+<section id="ipsTab" class="hidden">
+  <div class="card">
+    <div class="top">
+      <div>
+        <h2>Historial de direcciones IP</h2>
+        <p class="muted small">Registros de conexiones de usuarios.</p>
+      </div>
+      <button id="refreshIps" type="button">Actualizar IP</button>
+    </div>
+    <p id="ipsCount" class="muted small"></p>
+    <div id="ipsList">Cargando registros...</div>
+  </div>
 </section>
 </section>
 </main>
@@ -247,11 +262,57 @@ async function loadOrders(){
   renderOrders();
 }
 
+async function loadIps(){
+  const list = document.getElementById("ipsList");
+  const count = document.getElementById("ipsCount");
+  const button = document.getElementById("refreshIps");
+
+  list.textContent = "Consultando Supabase...";
+  button.disabled = true;
+
+  const {data,error} = await db.rpc("admin_ips");
+
+  button.disabled = false;
+
+  if(error){
+    list.textContent = "No se pudieron cargar las IP. " + error.message;
+    count.textContent = "";
+    console.error("Error admin_ips:", error);
+    return;
+  }
+
+  let records = data;
+  if(typeof records === "string"){
+    try { records = JSON.parse(records); }
+    catch { records = []; }
+  }
+
+  if(!Array.isArray(records)) records = [];
+
+  count.textContent = records.length + " registro(s) encontrados";
+
+  if(!records.length){
+    list.textContent = "Todavía no hay registros de IP guardados.";
+    return;
+  }
+
+  list.innerHTML = records.map(r => `
+    <article class="order">
+      <p><strong>Usuario:</strong> ${escapeText(r.user_id || "No disponible")}</p>
+      <p><strong>IP:</strong> ${escapeText(r.ip || "No disponible")}</p>
+      <p><strong>Fecha:</strong> ${escapeText(formatDate(r.created_at))}</p>
+      <p><strong>Navegador:</strong> ${escapeText(r.user_agent || "No disponible")}</p>
+      <p><strong>Registros de esta IP:</strong> ${escapeText(r.veces_ip ?? 0)}</p>
+    </article>
+  `).join("");
+}
+
 async function showDashboard(){
   login.classList.add("hidden");
   dashboard.classList.remove("hidden");
   await loadOrders();
   await loadProducts();
+  await loadIps();
 }
 
 document.getElementById("loginForm").addEventListener("submit",async e=>{
@@ -504,19 +565,25 @@ const ordersTab = document.getElementById("ordersTab");
 const productsTab = document.getElementById("productsTab");
 const ordersTabButton = document.getElementById("ordersTabButton");
 const productsTabButton = document.getElementById("productsTabButton");
+const ipsTab = document.getElementById("ipsTab");
+const ipsTabButton = document.getElementById("ipsTabButton");
 
 function showAdminTab(tab){
-  const showOrders = tab === "orders";
+  ordersTab.classList.toggle("hidden", tab !== "orders");
+  productsTab.classList.toggle("hidden", tab !== "products");
+  ipsTab.classList.toggle("hidden", tab !== "ips");
 
-  ordersTab.classList.toggle("hidden", !showOrders);
-  productsTab.classList.toggle("hidden", showOrders);
+  ordersTabButton.classList.toggle("active", tab === "orders");
+  productsTabButton.classList.toggle("active", tab === "products");
+  ipsTabButton.classList.toggle("active", tab === "ips");
 
-  ordersTabButton.classList.toggle("active", showOrders);
-  productsTabButton.classList.toggle("active", !showOrders);
+  if(tab === "ips") loadIps();
 }
 
 ordersTabButton.addEventListener("click", () => showAdminTab("orders"));
 productsTabButton.addEventListener("click", () => showAdminTab("products"));
+ipsTabButton.addEventListener("click", () => showAdminTab("ips"));
+document.getElementById("refreshIps").addEventListener("click", loadIps);
 
 (async()=>{
   if(!db){
