@@ -48,6 +48,67 @@ var u=s.data&&s.data.session&&s.data.session.user;
 if(!u)return false;
 var r=await db.from("Administradores").select("Usuario_id").eq("Usuario_id",u.id).maybeSingle();
 return !!r.data}catch(e){return false}}
+
+// Actualizador de publicaciones: solo se activa para administradores
+// cuando la tienda está apagada. Detecta nuevos commits en master.
+var tgUpdateTimer=null,tgUpdateSha=null;
+var TG_UPDATE_API="https://api.github.com/repos/lheg-studio/tien-games/commits/master";
+var TG_UPDATE_KEY="tg_admin_update_seen_sha";
+function pintarAvisoActualizacion(sha){
+  var box=document.getElementById("tg-admin-updater");
+  if(!box){
+    box=document.createElement("div");
+    box.id="tg-admin-updater";
+    box.setAttribute("role","status");
+    box.style.cssText="position:fixed;top:54px;left:12px;right:12px;z-index:2147483601;max-width:620px;margin:auto;padding:12px 14px;border:1px solid #19d9ff88;border-radius:14px;background:linear-gradient(110deg,#10264b,#071326);color:#eafaff;box-shadow:0 8px 28px #0009;font:600 13px system-ui;display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap";
+    box.innerHTML='<span>🔄 Hay una nueva publicación de TIEN GAMES.</span><button type="button" id="tg-admin-updater-btn" style="border:0;border-radius:9px;padding:9px 13px;background:#19d9ff;color:#06101d;font-weight:900;cursor:pointer">Actualizar ahora</button>';
+    document.body.appendChild(box);
+    box.querySelector("button").addEventListener("click",function(){
+      if(tgUpdateSha){
+        try{sessionStorage.setItem(TG_UPDATE_KEY,tgUpdateSha)}catch(e){}
+      }
+      var u=new URL(location.href);
+      u.searchParams.set("tg_admin_refresh",String(Date.now()));
+      location.replace(u.toString());
+    });
+  }
+  box.style.display="flex";
+}
+function ocultarAvisoActualizacion(){
+  var box=document.getElementById("tg-admin-updater");
+  if(box)box.remove();
+}
+async function comprobarPublicacion(){
+  try{
+    var r=await fetch(TG_UPDATE_API,{
+      cache:"no-store",
+      headers:{"Accept":"application/vnd.github+json"}
+    });
+    if(!r.ok)return;
+    var data=await r.json();
+    if(!data||!data.sha)return;
+    tgUpdateSha=data.sha;
+    var visto=null;
+    try{visto=sessionStorage.getItem(TG_UPDATE_KEY)}catch(e){}
+    if(!visto){
+      try{sessionStorage.setItem(TG_UPDATE_KEY,tgUpdateSha)}catch(e){}
+      return;
+    }
+    if(visto!==tgUpdateSha)pintarAvisoActualizacion(tgUpdateSha);
+  }catch(e){
+    // Si GitHub no responde, no interrumpe el acceso administrativo.
+  }
+}
+function iniciarMonitorActualizaciones(){
+  if(tgUpdateTimer)return;
+  comprobarPublicacion();
+  tgUpdateTimer=setInterval(comprobarPublicacion,60000);
+}
+function detenerMonitorActualizaciones(){
+  if(tgUpdateTimer){clearInterval(tgUpdateTimer);tgUpdateTimer=null}
+  ocultarAvisoActualizacion();
+}
+
 async function revisar(){
 try{
 var db=await cliente();
@@ -58,9 +119,11 @@ new Promise(function(_,no){setTimeout(function(){no(new Error("timeout"))},9000)
 if(r.error)throw r.error;
 var d=r.data;
 if(d&&d.activa===false){
-if(await esAdmin(db)){pastilla();ocultar();return}
+if(await esAdmin(db)){pastilla();iniciarMonitorActualizaciones();ocultar();return}
+detenerMonitorActualizaciones();
 error("Error de conexión con el servidor",d.mensaje||"La tienda está apagada por el momento. Volvé a intentar en unos minutos.","ERROR 503 · SERVICIO NO DISPONIBLE");
 return}
+detenerMonitorActualizaciones();
 quitarPastilla();
 try{sessionStorage.setItem(K,String(Date.now()))}catch(e){}
 ocultar()
