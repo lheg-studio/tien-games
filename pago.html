@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080c18">
+<title>TIEN GAMES PAY</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:
+radial-gradient(ellipse at 50% 0,#172b55 0,transparent 55%),#070a13;
+color:#fff;font-family:Arial,sans-serif;display:grid;place-items:center;
+padding:20px;overflow-x:hidden}
+.card{width:100%;max-width:460px;padding:27px;border:1px solid #263b61;
+border-radius:25px;background:linear-gradient(145deg,#121c31,#090e1b);
+box-shadow:0 25px 90px #000b;position:relative;overflow:hidden}
+.logo{text-align:center;font-size:13px;letter-spacing:5px;color:#77baff;
+font-weight:900}
+h1{text-align:center;font-size:27px;margin:12px 0}
+.sub{text-align:center;color:#9eacc5;font-size:13px;line-height:1.6}
+.amount{margin:22px 0;padding:20px;text-align:center;border-radius:16px;
+background:#0a1427;border:1px solid #263d64}
+.amount strong{display:block;font-size:29px;color:#69b7ff;margin-top:7px}
+label{display:block;font-size:12px;color:#c5d5ef;margin:14px 0 7px}
+input{width:100%;padding:14px;border-radius:11px;border:1px solid #344766;
+background:#080f1d;color:white;font-size:15px;outline:none}
+input:focus{border-color:#48a5ff;box-shadow:0 0 15px #258cff44}
+.row{display:flex;gap:12px}.row>div{flex:1;min-width:0}
+button{width:100%;padding:15px;border:0;border-radius:12px;margin-top:13px;
+font-size:14px;font-weight:900;cursor:pointer;color:white}
+.pay{background:linear-gradient(100deg,#087bff,#7042ff);
+box-shadow:0 8px 25px #176cff55}
+.reject{background:#39212b;border:1px solid #713747}
+.note{font-size:11px;color:#8495b1;text-align:center;line-height:1.6;
+margin-top:17px}
+#loading{position:fixed;inset:0;background:#070a13;z-index:5;
+display:grid;place-items:center;text-align:center;transition:opacity .6s}
+.spinner{width:65px;height:65px;border:4px solid #26334e;border-top-color:#32a4ff;
+border-radius:50%;animation:spin .8s linear infinite;margin:25px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+#result{display:none;text-align:center;padding:25px 5px}
+.symbol{width:95px;height:95px;border-radius:50%;display:grid;place-items:center;
+margin:20px auto;font-size:54px;animation:pop .5s cubic-bezier(.2,1.7,.4,1)}
+@keyframes pop{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1)}}
+.success .symbol{background:#103b2a;color:#54ffad;box-shadow:0 0 45px #16db7955}
+.failure .symbol{background:#421b27;color:#ff657d;box-shadow:0 0 45px #ff294455}
+#result p{color:#b6c4dc;line-height:1.6}
+#order-info{font-size:12px;color:#8fa5c6;overflow-wrap:anywhere}
+.badge{display:inline-block;padding:7px 12px;border-radius:20px;
+background:#192b48;color:#8dc8ff;font-size:11px;font-weight:bold}
+</style>
+</head>
+<body>
+<div id="loading"><div><div class="logo">TIEN GAMES PAY</div>
+<div class="spinner"></div><h2>Estamos preparando tu pedido...</h2>
+<p class="sub">Preparando una experiencia de pago segura de demostración.</p></div></div>
+
+<main class="card">
+<div class="logo">TIEN GAMES</div>
+<h1>TIEN GAMES PAY</h1>
+<p class="sub">Centro de pagos · Experiencia de demostración</p>
+<div id="checkout">
+<div class="amount"><span class="badge">PEDIDO DE DEMOSTRACIÓN</span>
+<p id="description">Pedido de prueba</p><strong id="price">Gs. 0</strong></div>
+<p id="order-info"></p>
+<label>Nombre ficticio del titular</label>
+<input id="holder" placeholder="CLIENTE DE PRUEBA" autocomplete="off">
+<label>Número de tarjeta ficticia</label>
+<input id="number" placeholder="4242 4242 4242 4242"
+inputmode="numeric" maxlength="19" autocomplete="off">
+<div class="row"><div><label>Vencimiento ficticio</label>
+<input id="expiry" placeholder="12/30" maxlength="5" autocomplete="off"></div>
+<div><label>CVV ficticio</label>
+<input id="cvv" placeholder="123" maxlength="4"
+inputmode="numeric" autocomplete="off"></div></div>
+<button class="pay" id="approve">🔒 SIMULAR PAGO</button>
+<button class="reject" id="decline">SIMULAR PAGO RECHAZADO</button>
+<p class="note">⚠️ DEMOSTRACIÓN ÚNICAMENTE. No ingreses datos de tarjetas reales.
+Usá exclusivamente datos inventados. Los campos se procesan localmente:
+no se envían ni almacenan. No hay cobros ni recargas reales.</p>
+</div>
+<section id="result"><div class="symbol" id="symbol"></div>
+<h1 id="result-title"></h1><p id="result-text"></p>
+<button class="pay" onclick="location.reload()">VOLVER A PROBAR</button>
+</section>
+</main>
+<script>
+const q=new URLSearchParams(location.search);
+const money=Number(q.get("precio"));
+document.getElementById("price").textContent=
+ Number.isSafeInteger(money)&&money>0?"Gs. "+money.toLocaleString("es-PY"):"PRUEBA ADMINISTRATIVA";
+document.getElementById("description").textContent=
+ [q.get("juego"),q.get("paquete")].filter(Boolean).join(" · ")||
+ "Prueba de TIEN GAMES PAY";
+document.getElementById("order-info").textContent=
+ q.get("pedido")?"Referencia: "+q.get("pedido"):
+ "Modo de prueba administrativa";
+setTimeout(()=>{const l=document.getElementById("loading");
+l.style.opacity="0";setTimeout(()=>l.remove(),650)},2200);
+
+function finish(ok){
+ const holder=document.getElementById("holder").value.trim();
+ const number=document.getElementById("number").value.replace(/\D/g,"");
+ const expiry=document.getElementById("expiry").value.trim();
+ const cvv=document.getElementById("cvv").value.trim();
+ if(ok&&(!holder||number.length!==16||
+ !/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry)||!/^\d{3,4}$/.test(cvv))){
+ alert("Completá los campos con datos ficticios de prueba.");
+ return;
+ }
+ document.getElementById("checkout").style.display="none";
+ const r=document.getElementById("result");
+ r.style.display="block";
+ r.className=ok?"success":"failure";
+ document.getElementById("symbol").textContent=ok?"✓":"×";
+ document.getElementById("result-title").textContent=
+ ok?"¡PAGO DE PRUEBA APROBADO!":"PAGO DE PRUEBA RECHAZADO";
+ document.getElementById("result-text").textContent=ok?
+ "La simulación terminó correctamente. No se realizó ningún cobro ni recarga.":
+ "La simulación fue rechazada. No se realizó ningún cobro.";
+ document.querySelectorAll("input").forEach(i=>i.value="");
+}
+document.getElementById("approve").onclick=()=>finish(true);
+document.getElementById("decline").onclick=()=>finish(false);
+</script>
+</body>
+</html>
