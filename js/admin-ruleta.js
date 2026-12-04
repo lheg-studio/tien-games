@@ -323,18 +323,26 @@
   function iniciar() {
     estilos();
 
-    document.addEventListener("click", function(e) {
-      const boton = e.target.closest(".admin-tabs button");
-      if (!boton) return;
+    const boton = document.getElementById("ruletaTabButton");
+    if (!boton) {
+      console.error("No se encontró la pestaña RULETA.");
+      return;
+    }
 
-      const texto = (boton.textContent || "").trim().replace(/\s+/g, " ").toUpperCase();
-      if (texto !== "RULETA" && texto !== "🎡 RULETA") return;
-
+    boton.addEventListener("click", function(e) {
       e.preventDefault();
-      e.stopPropagation();
-      e.stopImmediatePropagation();
+
+      document.querySelectorAll(".admin-tabs button").forEach(b => {
+        b.classList.remove("active");
+      });
+      boton.classList.add("active");
+
+      document.querySelectorAll("#orders, #products").forEach(el => {
+        el.style.display = "none";
+      });
+
       abrirPanel();
-    }, true);
+    });
   }
 
   if (document.readyState === "loading") {
