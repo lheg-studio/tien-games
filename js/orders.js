@@ -207,25 +207,6 @@
   form.addEventListener("submit", async event => {
     event.preventDefault();
     if (!selected) return;
-
-    // TIEN GAMES PAY: reservar pestaña desde el clic del cliente.
-    let paymentWindow = window.open("about:blank", "_blank");
-    if (paymentWindow) {
-      paymentWindow.document.write(`<!doctype html>
-      <html><head><meta charset="utf-8"><title>TIEN GAMES PAY</title>
-      <style>
-      body{margin:0;background:#070b16;color:white;font-family:Arial;
-      display:grid;place-items:center;min-height:100vh;text-align:center}
-      .loader{width:55px;height:55px;border:4px solid #26334e;
-      border-top-color:#26a0ff;border-radius:50%;animation:r 1s linear infinite;
-      margin:25px auto}@keyframes r{to{transform:rotate(360deg)}}
-      </style></head><body><main>
-      <h2>TIEN GAMES</h2><div class="loader"></div>
-      <h3>Estamos preparando tu pedido...</h3>
-      <p>Conectando con TIEN GAMES PAY</p></main></body></html>`);
-      paymentWindow.document.close();
-    }
-
     submit.disabled = true;
     submit.textContent = "Registrando...";
     message.textContent = "Conectando con TIEN GAMES...";
@@ -252,16 +233,6 @@
 
       const orderId = data.pedido.id;
 
-      if (paymentWindow && !paymentWindow.closed) {
-        const params = new URLSearchParams({
-          pedido: String(orderId),
-          juego: gameName,
-          paquete: selected.packageName,
-          precio: String(selected.price)
-        });
-        paymentWindow.location.href = "pago.html?" + params.toString();
-      }
-
       const text = [
         "Hola TIEN GAMES, registré un pedido.",
         `Referencia: ${orderId}`,
@@ -287,7 +258,6 @@
       form.querySelector("#tg-finish").addEventListener("click", () => window.location.reload());
 
     } catch (error) {
-      if (paymentWindow && !paymentWindow.closed) paymentWindow.close();
       console.error("Error de pedido:", error);
       message.textContent =
         error.message || "Error de conexión. Intentá nuevamente.";
