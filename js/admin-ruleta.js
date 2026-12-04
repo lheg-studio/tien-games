@@ -349,17 +349,29 @@
     }).join("");
   }
 
+
   function iniciar() {
     estilos();
-    instalarBoton();
 
-    const observer = new MutationObserver(() => {
-      instalarBoton();
-    });
+    function revisarSorteo() {
+      const body = document.getElementById("tgs-b");
+      if (body && body.dataset.tgRuletaAdded !== "1") {
+        instalarBoton();
+      }
+    }
 
+    revisarSorteo();
+
+    const observer = new MutationObserver(revisarSorteo);
     observer.observe(document.body, {
       childList: true,
       subtree: true
+    });
+
+    // Revisión adicional al abrir el panel de sorteos.
+    document.addEventListener("click", () => {
+      setTimeout(revisarSorteo, 100);
+      setTimeout(revisarSorteo, 500);
     });
   }
 
