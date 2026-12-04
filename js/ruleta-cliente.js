@@ -4,14 +4,36 @@
   if (!db || !host || document.querySelector("#tg-roulette")) return;
 
   const labels = [
-    ...Array(10).fill("SIN PREMIO"),
-    ...Array(2).fill("FREE FIRE"),
-    ...Array(13).fill("SIN PREMIO"),
+    "SIN PREMIO",
     "10 ROBUX",
+    "SIN PREMIO",
+    "SIN PREMIO",
+    "SIN PREMIO",
+    "SIN PREMIO",
+    "100 DIAM.",
+    "SIN PREMIO",
+    "SIN PREMIO",
+    "SIN PREMIO",
+    "SIN PREMIO",
+    "310 DIAM.",
+    "SIN PREMIO",
+    "SIN PREMIO",
+    "SIN PREMIO",
+    "SIN PREMIO",
     "10 ROBUX",
+    "SIN PREMIO",
+    "SIN PREMIO",
+    "SIN PREMIO",
+    "SIN PREMIO",
     "5% DESC.",
     "SIN PREMIO",
-    "PREMIO ESPECIAL"
+    "SIN PREMIO",
+    "SIN PREMIO",
+    "SIN PREMIO",
+    "PREMIO ESPECIAL",
+    "SIN PREMIO",
+    "SIN PREMIO",
+    "SIN PREMIO"
   ];
 
   const panel = document.createElement("section");
@@ -60,13 +82,14 @@
 
     const path = document.createElementNS(NS, "path");
     path.setAttribute("d", `M ${cx} ${cy} L ${x0} ${y0} A ${radius} ${radius} 0 0 1 ${x1} ${y1} Z`);
-    path.setAttribute("fill",
-      i < 10 ? "#17213e" :
-      i < 15 ? "#155b80" :
-      i < 20 ? "#4c287c" :
-      i < 25 ? "#165f62" :
-      i < 29 ? "#73531b" : "#9b245b"
-    );
+    const prizeColors = {
+      "10 ROBUX": "#167a55",
+      "100 DIAM.": "#126b9b",
+      "310 DIAM.": "#126b9b",
+      "5% DESC.": "#8a6418",
+      "PREMIO ESPECIAL": "#9b245b"
+    };
+    path.setAttribute("fill", prizeColors[label] || "#17213e");
     path.setAttribute("stroke", "#d7ccff");
     path.setAttribute("stroke-width", "1.2");
     svg.appendChild(path);
