@@ -29,13 +29,13 @@
       #tg-ruleta-admin {
         position:fixed;
         inset:0;
-        z-index:9800;
+        z-index:2147483000;
         overflow:auto;
         padding:18px;
         color:#f5f5f5;
         background:#111827;
-        border-radius:14px;
-        margin:12px 0;
+        border-radius:0;
+        margin:0;
         font-family:Arial,sans-serif;
       }
       #tg-ruleta-admin * { box-sizing:border-box; }
@@ -169,6 +169,18 @@
       panel = null;
     }
     clienteSeleccionado = null;
+
+    const ordersTab = document.getElementById("ordersTab");
+    const productsTab = document.getElementById("productsTab");
+    const ordersButton = document.getElementById("ordersTabButton");
+    const productsButton = document.getElementById("productsTabButton");
+    const ruletaButton = document.getElementById("ruletaTabButton");
+
+    if (ordersTab) ordersTab.classList.remove("hidden");
+    if (productsTab) productsTab.classList.add("hidden");
+    if (ordersButton) ordersButton.classList.add("active");
+    if (productsButton) productsButton.classList.remove("active");
+    if (ruletaButton) ruletaButton.classList.remove("active");
   }
 
   async function buscarClientes() {
@@ -325,21 +337,24 @@
 
     const boton = document.getElementById("ruletaTabButton");
     if (!boton) {
-      console.error("No se encontró la pestaña RULETA.");
+      console.error("TIEN GAMES: No se encontró la pestaña RULETA.");
       return;
     }
 
     boton.addEventListener("click", function(e) {
       e.preventDefault();
 
-      document.querySelectorAll(".admin-tabs button").forEach(b => {
-        b.classList.remove("active");
-      });
-      boton.classList.add("active");
+      const ordersTab = document.getElementById("ordersTab");
+      const productsTab = document.getElementById("productsTab");
+      const ordersButton = document.getElementById("ordersTabButton");
+      const productsButton = document.getElementById("productsTabButton");
 
-      document.querySelectorAll("#orders, #products").forEach(el => {
-        el.style.display = "none";
-      });
+      if (ordersTab) ordersTab.classList.add("hidden");
+      if (productsTab) productsTab.classList.add("hidden");
+
+      if (ordersButton) ordersButton.classList.remove("active");
+      if (productsButton) productsButton.classList.remove("active");
+      boton.classList.add("active");
 
       abrirPanel();
     });
