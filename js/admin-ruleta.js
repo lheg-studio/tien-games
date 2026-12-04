@@ -10,7 +10,6 @@
   const STYLE_ID = "tg-admin-ruleta-style";
   let clienteSeleccionado = null;
   let panel = null;
-  let cuerpoSorteo = null;
 
   const escapeHTML = (value) =>
     String(value ?? "").replace(/[&<>"']/g, (c) => ({
@@ -28,6 +27,10 @@
     style.id = STYLE_ID;
     style.textContent = `
       #tg-ruleta-admin {
+        position:fixed;
+        inset:0;
+        z-index:9800;
+        overflow:auto;
         padding:18px;
         color:#f5f5f5;
         background:#111827;
@@ -113,44 +116,20 @@
     el.textContent = texto;
   }
 
-  function instalarBoton() {
-    const body = document.getElementById("tgs-b");
-    if (!body || body.dataset.tgRuletaAdded === "1") return;
-
-    estilos();
-
-    const button = document.createElement("button");
-    button.id = "tg-ruleta-button";
-    button.type = "button";
-    button.textContent = "💳 CRÉDITOS RULETA";
-    button.addEventListener("click", abrirPanel);
-
-    body.prepend(button);
-    body.dataset.tgRuletaAdded = "1";
-  }
 
   function abrirPanel() {
-    cuerpoSorteo = document.getElementById("tgs-b");
-    if (!cuerpoSorteo) return;
-
     if (panel) panel.remove();
 
-    cuerpoSorteo.hidden = true;
-
+    estilos();
     panel = document.createElement("section");
     panel.id = "tg-ruleta-admin";
     panel.innerHTML = `
-      <button class="tg-secondary" id="tg-ruleta-volver">← VOLVER A SORTEO</button>
-
-      <h2>💳 Administración de créditos</h2>
-      <p class="tg-muted">
-        Busca un cliente para consultar su saldo, agregar créditos y revisar sus movimientos.
-      </p>
+      <button class="tg-secondary" id="tg-ruleta-volver">← CERRAR RULETA</button>
+      <h2>🎡 Administración de RULETA</h2>
+      <p class="tg-muted">Busca clientes, consulta créditos y giros, agrega créditos y revisa movimientos.</p>
 
       <h3 class="tg-section-title">Buscar cliente</h3>
-      <input id="tg-ruleta-search" type="search"
-        placeholder="Nombre o correo del cliente">
-
+      <input id="tg-ruleta-search" type="search" placeholder="Nombre o correo del cliente">
       <button class="tg-primary" id="tg-ruleta-buscar">BUSCAR CLIENTE</button>
       <div id="tg-ruleta-results"></div>
 
@@ -165,32 +144,23 @@
 
         <h3 class="tg-section-title">Agregar créditos manualmente</h3>
         <label>Cantidad de créditos</label>
-        <input id="tg-ruleta-amount" type="number"
-          min="1" max="1000" step="1" placeholder="Ejemplo: 10">
-
+        <input id="tg-ruleta-amount" type="number" min="1" max="1000" step="1" placeholder="Ejemplo: 10">
         <label>Motivo de la carga</label>
-        <textarea id="tg-ruleta-reason" rows="2"
-          maxlength="200" placeholder="Escribe el motivo de la carga"></textarea>
-
-        <button class="tg-primary" id="tg-ruleta-confirmar">
-          CONFIRMAR CARGA
-        </button>
-
+        <textarea id="tg-ruleta-reason" rows="2" maxlength="200" placeholder="Motivo de la carga"></textarea>
+        <button class="tg-primary" id="tg-ruleta-confirmar">CONFIRMAR CARGA</button>
         <p id="tg-ruleta-message"></p>
-
         <h3 class="tg-section-title">Historial de movimientos</h3>
         <div id="tg-ruleta-history">Cargando historial...</div>
       </div>
     `;
 
-    cuerpoSorteo.parentNode.insertBefore(panel, cuerpoSorteo.nextSibling);
-
-    panel.querySelector("#tg-ruleta-volver").addEventListener("click", cerrarPanel);
-    panel.querySelector("#tg-ruleta-buscar").addEventListener("click", buscarClientes);
-    panel.querySelector("#tg-ruleta-search").addEventListener("keydown", (e) => {
+    document.body.appendChild(panel);
+    panel.querySelector("#tg-ruleta-volver").onclick = cerrarPanel;
+    panel.querySelector("#tg-ruleta-buscar").onclick = buscarClientes;
+    panel.querySelector("#tg-ruleta-search").onkeydown = e => {
       if (e.key === "Enter") buscarClientes();
-    });
-    panel.querySelector("#tg-ruleta-confirmar").addEventListener("click", agregarCreditos);
+    };
+    panel.querySelector("#tg-ruleta-confirmar").onclick = agregarCreditos;
   }
 
   function cerrarPanel() {
@@ -198,7 +168,6 @@
       panel.remove();
       panel = null;
     }
-    if (cuerpoSorteo) cuerpoSorteo.hidden = false;
     clienteSeleccionado = null;
   }
 
@@ -350,29 +319,22 @@
   }
 
 
+
   function iniciar() {
     estilos();
 
-    function revisarSorteo() {
-      const body = document.getElementById("tgs-b");
-      if (body && body.dataset.tgRuletaAdded !== "1") {
-        instalarBoton();
-      }
-    }
+    document.addEventListener("click", function(e) {
+      const boton = e.target.closest(".admin-tabs button");
+      if (!boton) return;
 
-    revisarSorteo();
+      const texto = (boton.textContent || "").trim().replace(/\s+/g, " ").toUpperCase();
+      if (texto !== "RULETA" && texto !== "🎡 RULETA") return;
 
-    const observer = new MutationObserver(revisarSorteo);
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true
-    });
-
-    // Revisión adicional al abrir el panel de sorteos.
-    document.addEventListener("click", () => {
-      setTimeout(revisarSorteo, 100);
-      setTimeout(revisarSorteo, 500);
-    });
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      abrirPanel();
+    }, true);
   }
 
   if (document.readyState === "loading") {
