@@ -5,6 +5,7 @@
 
   const labels = [
     "SIN PREMIO",
+    "SIN PREMIO",
     "10 ROBUX",
     "SIN PREMIO",
     "SIN PREMIO",
@@ -31,7 +32,6 @@
     "SIN PREMIO",
     "SIN PREMIO",
     "PREMIO ESPECIAL",
-    "SIN PREMIO",
     "SIN PREMIO",
     "SIN PREMIO"
   ];
@@ -146,7 +146,23 @@
       return;
     }
 
-    const slot = Number(data.slot);
+    const noPrizeSlots = [
+      0, 1, 3, 4, 5, 6, 8, 9, 10, 11,
+      13, 14, 15, 16, 18, 19, 20, 21,
+      23, 24, 25, 26, 28, 29
+    ];
+
+    const prizePositions = {
+      1: 2,
+      10: 17,
+      50: 7,
+      100: 12,
+      500: 22,
+      1000: 27
+    };
+
+    const slot = prizePositions[Number(data.numero)] ??
+      noPrizeSlots[Number(data.slot) % noPrizeSlots.length];
     const target = 360 - (slot * 12 + 6);
     const current = ((rotation % 360) + 360) % 360;
     const delta = ((target - current) + 360) % 360;
