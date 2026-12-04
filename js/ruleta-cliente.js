@@ -32,7 +32,6 @@
       #tg-roulette .note{line-height:1.55}
     </style>
     <h2>🎡 RULETA TIEN GAMES</h2>
-    <p class="sub">Cada pedido marcado como ENTREGADO suma 1 crédito.</p>
     <div class="wheel-wrap">
       <div class="pointer"></div>
       <svg id="tg-wheel" viewBox="0 0 320 320" role="img" aria-label="Ruleta de 30 casillas"></svg>
