@@ -5,10 +5,12 @@
 
   const labels = [
     ...Array(10).fill("SIN PREMIO"),
-    ...Array(5).fill("FREE FIRE"),
-    ...Array(5).fill("BLOOD STRIKE"),
-    ...Array(5).fill("PUBG UC"),
-    ...Array(4).fill("PREMIO / ROBUX"),
+    ...Array(2).fill("FREE FIRE"),
+    ...Array(13).fill("SIN PREMIO"),
+    "10 ROBUX",
+    "10 ROBUX",
+    "5% DESC.",
+    "SIN PREMIO",
     "PREMIO ESPECIAL"
   ];
 
