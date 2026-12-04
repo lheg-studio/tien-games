@@ -41,12 +41,7 @@
     <div class="credit" id="tg-credit">Cargando créditos…</div>
     <button class="spin" id="tg-spin" type="button">🎰 GIRAR</button>
     <div class="result" id="tg-result" aria-live="polite">¡Mucha suerte!</div>
-    <details>
-      <summary>📜 Condiciones y premios</summary>
-      <div class="note">
-        Cada pedido que el administrador marque como ENTREGADO agrega 1 crédito. Cada giro consume 1 crédito. Premios garantizados por giros acumulados: giro 1 y 10: 10 Robux; giro 30: 3 créditos extra; giro 50: 100 diamantes Free Fire; giro 80: 310 diamantes Free Fire; giro 500: 5% de descuento; giro 1.000: Premio Especial. La ruleta contiene 10 casillas SIN PREMIO, 19 de premios normales y 1 casilla especial. El resultado se decide y registra en el servidor antes de la animación. La casilla especial no puede resultar ganadora antes del giro 1.000.
-      </div>
-    </details>`;
+  `;
 
   host.insertBefore(panel, host.querySelector("h2") || host.firstChild);
 
