@@ -1,5 +1,5 @@
 (function(){
-var K="tg_inicio_ok",WA="595993420918",ov=null,t0=Date.now(),reciente=false,pill=null;
+var K="tg_inicio_ok",WA="595986113175",ov=null,t0=Date.now(),reciente=false,pill=null;
 try{reciente=Date.now()-Number(sessionStorage.getItem(K)||0)<120000}catch(e){}
 function load(src){return new Promise(function(ok,no){var s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 function css(){

@@ -1,6 +1,6 @@
 (() => {
   const supabase = window.tgSupabase;
-  const whatsapp = "595993420918";
+  const whatsapp = "595986113175";
 
   const games = {
     "free-fire": "FREE FIRE",

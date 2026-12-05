@@ -1,4 +1,4 @@
-const WHATSAPP = "595993420918";
+const WHATSAPP = "595986113175";
 
 const games = {
   "free-fire": {

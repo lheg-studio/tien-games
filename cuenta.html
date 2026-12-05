@@ -59,7 +59,7 @@ button:disabled{opacity:.6}
 <button id="go" type="submit">Crear cuenta</button>
 </form>
 <p id="msg"></p>
-<p id="olv" class="hidden">¿Olvidaste tu contraseña? <a href="https://wa.me/595993420918?text=Hola%20TIEN%20GAMES%2C%20olvid%C3%A9%20mi%20contrase%C3%B1a%20de%20mi%20cuenta.%20%C2%BFMe%20ayudan%20a%20recuperarla%3F" target="_blank" rel="noopener">Escribinos por WhatsApp</a> · <a href="#" id="recOpen">Ya tengo mi código</a></p>
+<p id="olv" class="hidden">¿Olvidaste tu contraseña? <a href="https://wa.me/595986113175?text=Hola%20TIEN%20GAMES%2C%20olvid%C3%A9%20mi%20contrase%C3%B1a%20de%20mi%20cuenta.%20%C2%BFMe%20ayudan%20a%20recuperarla%3F" target="_blank" rel="noopener">Escribinos por WhatsApp</a> · <a href="#" id="recOpen">Ya tengo mi código</a></p>
 <form id="rec" class="hidden">
 <h2>Recuperar mi cuenta</h2>
 <input id="rcEm" type="email" required placeholder="Tu correo" autocomplete="username">
@@ -123,7 +123,7 @@ var perm=p.ban_tipo==="permanente";
 $("banT").textContent=perm?"Tu cuenta fue baneada permanentemente":"Tu cuenta fue baneada temporalmente";
 $("banD").textContent=perm?"Ya no podés usar esta cuenta.":"Podrás volver a usarla el "+new Date(p.ban_hasta).toLocaleString("es-PY")+".";
 $("banM").textContent=p.ban_motivo||"No se indicó un motivo.";
-$("banW").href="https://wa.me/595993420918?text="+encodeURIComponent("Hola TIEN GAMES, mi cuenta ("+(user.email||"")+") fue baneada. Quiero solicitar que la revisen y me la desbaneen.")}
+$("banW").href="https://wa.me/595986113175?text="+encodeURIComponent("Hola TIEN GAMES, mi cuenta ("+(user.email||"")+") fue baneada. Quiero solicitar que la revisen y me la desbaneen.")}
 async function chequear(user){
 var r=await db.from("perfiles").select("ban_tipo,ban_hasta,ban_motivo").eq("id",user.id).maybeSingle();
 if(!r.error&&!r.data){eliminadaSesion(user);return}
