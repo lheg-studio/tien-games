@@ -1,5 +1,6 @@
 (() => {
-  const supabase = window.tgSupabase;
+  const db = window.tgSupabase;
+  const game = document.body.dataset.game;
   const whatsapp = "595986113175";
 
   const games = {
@@ -9,271 +10,375 @@
     "roblox": "ROBLOX"
   };
 
-  const gameKey = document.body.dataset.game;
-  const gameName = games[gameKey];
+  if (!db || !games[game]) return;
 
-  if (!supabase || !gameName) {
-    console.error("Error al iniciar TIEN GAMES.");
-    return;
+  const STORAGE = "tg_cart_v2";
+  const money = n => "Gs. " + Number(n || 0).toLocaleString("es-PY");
+  const escapeHTML = s => String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  }[c]));
+
+  let cart = [];
+  try {
+    cart = JSON.parse(localStorage.getItem(STORAGE) || "[]");
+  } catch {
+    cart = [];
+  }
+
+  if (!Array.isArray(cart)) cart = [];
+
+  const units = () => cart.reduce((s, x) => s + x.qty, 0);
+  const total = () => cart.reduce((s, x) => s + x.price * x.qty, 0);
+
+  function save() {
+    localStorage.setItem(STORAGE, JSON.stringify(cart));
+    render();
   }
 
   const style = document.createElement("style");
   style.textContent = `
-    .tg-order-overlay {
-      position:fixed;inset:0;z-index:99999;display:none;
-      align-items:center;justify-content:center;padding:18px;
-      background:rgba(0,0,0,.84);backdrop-filter:blur(8px);
+    #tg-cart-fab {
+      position:fixed;right:16px;bottom:18px;z-index:9998;
+      border:0;border-radius:40px;padding:14px 18px;
+      background:linear-gradient(120deg,#1769ff,#7b3cff);
+      color:white;font-weight:900;box-shadow:0 8px 30px #0008;
+      cursor:pointer
     }
-    .tg-order-box {
-      width:100%;max-width:430px;max-height:90vh;overflow:auto;
-      box-sizing:border-box;background:#101326;color:white;
-      border:1px solid #30385b;border-radius:20px;padding:24px;
-      font-family:inherit;
+    #tg-cart-fab b {
+      background:white;color:#14234a;border-radius:20px;
+      padding:2px 7px
     }
-    .tg-order-box h2 {margin-top:0}
-    .tg-order-box p {color:#bdc5dc;line-height:1.5}
-    .tg-order-box label {display:block;margin:14px 0 6px}
-    .tg-order-box input {
-      width:100%;box-sizing:border-box;padding:13px;
-      border-radius:10px;border:1px solid #414968;
-      background:#080b19;color:white;font:inherit;
+    #tg-cart-ui {
+      position:fixed;inset:0;z-index:100000;display:none;
+      align-items:center;justify-content:center;padding:14px;
+      background:#030614ed;backdrop-filter:blur(8px);
+      color:white;font-family:system-ui
     }
-    .tg-order-box button,.tg-order-box .tg-wa {
-      display:block;width:100%;box-sizing:border-box;
-      padding:13px;margin-top:14px;border:0;border-radius:10px;
-      background:#247bff;color:white;text-align:center;
-      font-weight:700;font:inherit;text-decoration:none;cursor:pointer;
+    #tg-cart-ui.on {display:flex}
+    #tg-cart-box {
+      width:100%;max-width:560px;max-height:92vh;overflow:auto;
+      box-sizing:border-box;background:#0d1430;
+      border:1px solid #334575;border-radius:22px;padding:18px
     }
-    .tg-order-box .tg-cancel {background:#252b43}
-    .tg-order-box button:disabled {opacity:.55}
-    .tg-order-error {color:#ff9292!important}
-    .tg-order-success {color:#83e5ae!important}
-    .tg-honeypot {
-      position:absolute!important;left:-10000px!important;
-      width:1px!important;height:1px!important;
+    #tg-cart-box h2 {margin:0 0 8px}
+    #tg-cart-box input {
+      box-sizing:border-box;width:100%;padding:12px;
+      background:#080d20;border:1px solid #35446d;
+      border-radius:10px;color:white;margin:5px 0 10px
     }
+    #tg-cart-box button {
+      border:0;border-radius:10px;padding:10px 14px;
+      background:#236dff;color:white;font-weight:800;cursor:pointer
+    }
+    #tg-cart-box button:disabled {opacity:.5}
+    #tg-cart-box .muted {color:#aab8d8}
+    .tg-cart-row {
+      border:1px solid #29395f;background:#111b3b;
+      border-radius:13px;padding:12px;margin:9px 0
+    }
+    .tg-cart-row small {display:block;color:#aab8d8}
+    .tg-cart-total {
+      display:flex;justify-content:space-between;
+      font-size:19px;font-weight:900;padding:12px 0;
+      border-top:1px solid #34436d
+    }
+    .tg-cart-player {border-top:1px solid #34436d;padding-top:8px;margin-top:8px}
+    #tg-cart-msg {color:#8ee6b1;min-height:20px}
   `;
   document.head.appendChild(style);
 
-  const overlay = document.createElement("div");
-  overlay.className = "tg-order-overlay";
-  overlay.innerHTML = `
-    <section class="tg-order-box" role="dialog"
-      aria-modal="true" aria-labelledby="tg-order-title">
-      <h2 id="tg-order-title">Registrar pedido</h2>
-      <p id="tg-order-package"></p>
-      <form id="tg-order-form">
-        <label for="tg-name">Nombre del cliente</label>
-        <input id="tg-name" maxlength="100" required
-          autocomplete="name" placeholder="Nombre">
+  const fab = document.createElement("button");
+  fab.id = "tg-cart-fab";
+  fab.innerHTML = "🛒 Mi carrito <b>0</b>";
+  document.body.appendChild(fab);
 
-        <label for="tg-contact">WhatsApp o contacto</label>
-        <input id="tg-contact" maxlength="40" required
-          autocomplete="tel" placeholder="Número de contacto">
-
-        <div id="tg-player-wrap">
-          <label for="tg-player">ID de jugador</label>
-          <input id="tg-player" maxlength="60"
-            placeholder="Ingresá tu ID de jugador">
+  const ui = document.createElement("div");
+  ui.id = "tg-cart-ui";
+  ui.innerHTML = `
+    <section id="tg-cart-box">
+      <div style="display:flex;justify-content:space-between;gap:10px">
+        <div>
+          <h2>Tu carrito</h2>
+          <span class="muted">Todos tus juegos en un solo pedido</span>
         </div>
+        <button id="tg-close">✕</button>
+      </div>
 
-        <div class="tg-honeypot" aria-hidden="true">
-          <label for="tg-website">No completar</label>
-          <input id="tg-website" tabindex="-1" autocomplete="off">
-        </div>
+      <div id="tg-cart-items"></div>
+      <div id="tg-cart-total"></div>
 
-        <p id="tg-order-message" aria-live="polite"></p>
-        <button id="tg-submit" type="submit">Registrar pedido</button>
-        <button class="tg-cancel" id="tg-cancel" type="button">
-          Cancelar
-        </button>
-      </form>
+      <div id="tg-checkout" hidden>
+        <h3>Datos del pedido</h3>
+        <label>Nombre
+          <input id="tg-name" maxlength="100" placeholder="Tu nombre">
+        </label>
+        <label>WhatsApp / contacto
+          <input id="tg-contact" maxlength="40" placeholder="Tu número">
+        </label>
+        <div id="tg-player-fields"></div>
+        <p class="muted">
+          Cada unidad suma 1 crédito de ruleta y el carrito agrega
+          1 extra. Se acreditan al entregar el pedido y solo a
+          cuentas registradas.
+        </p>
+      </div>
+
+      <p id="tg-cart-msg"></p>
+
+      <button id="tg-next">Continuar</button>
+      <button id="tg-send" hidden>Confirmar pedido</button>
+      <button id="tg-back" hidden style="background:#293653">Volver</button>
     </section>
   `;
-  document.body.appendChild(overlay);
+  document.body.appendChild(ui);
 
-  const form = overlay.querySelector("#tg-order-form");
-  const message = overlay.querySelector("#tg-order-message");
-  const submit = overlay.querySelector("#tg-submit");
-  const player = overlay.querySelector("#tg-player");
-  const playerWrap = overlay.querySelector("#tg-player-wrap");
+  const items = ui.querySelector("#tg-cart-items");
+  const totalBox = ui.querySelector("#tg-cart-total");
+  const checkout = ui.querySelector("#tg-checkout");
+  const players = ui.querySelector("#tg-player-fields");
+  const msg = ui.querySelector("#tg-cart-msg");
 
-  let selected = null;
-  let fallbackUrl = "";
+  function render() {
+    fab.querySelector("b").textContent = units();
 
-  function closeModal() {
-    overlay.style.display = "none";
-    form.reset();
-    message.textContent = "";
-    message.className = "";
-    submit.disabled = false;
-    submit.textContent = "Registrar pedido";
+    items.innerHTML = cart.length
+      ? cart.map((x, i) => `
+        <div class="tg-cart-row">
+          <b>${escapeHTML(x.name)}</b>
+          <small>${escapeHTML(x.game)} · ${money(x.price)} c/u</small>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+            <b>${money(x.price * x.qty)}</b>
+            <span>
+              <button data-dec="${i}">−</button>
+              ${x.qty}
+              <button data-inc="${i}">+</button>
+              <button data-del="${i}" style="background:#8d2946">×</button>
+            </span>
+          </div>
+        </div>
+      `).join("")
+      : '<p class="muted">Tu carrito está vacío.</p>';
+
+    totalBox.innerHTML = cart.length
+      ? `
+        <div class="tg-cart-total">
+          <span>Total</span><span>${money(total())}</span>
+        </div>
+        <span class="muted">
+          Unidades: ${units()} · Créditos al entregar: ${units() + 1}
+        </span>
+      `
+      : "";
+
+    ui.querySelector("#tg-next").disabled = !cart.length;
   }
 
-  overlay.querySelector("#tg-cancel").addEventListener("click", closeModal);
+  function openCart() {
+    ui.classList.add("on");
+    checkout.hidden = true;
+    ui.querySelector("#tg-next").hidden = false;
+    ui.querySelector("#tg-send").hidden = true;
+    ui.querySelector("#tg-back").hidden = true;
+    msg.textContent = "";
+    render();
+  }
 
-  overlay.addEventListener("click", event => {
-    if (event.target === overlay) closeModal();
+  fab.onclick = openCart;
+  ui.querySelector("#tg-close").onclick = () => ui.classList.remove("on");
+
+  ui.addEventListener("click", e => {
+    if (e.target === ui) ui.classList.remove("on");
   });
 
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && overlay.style.display === "flex") {
-      closeModal();
+  items.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+
+    const i = Number(b.dataset.inc ?? b.dataset.dec ?? b.dataset.del);
+    if (!cart[i]) return;
+
+    if (b.dataset.inc !== undefined && cart[i].qty < 500) {
+      cart[i].qty++;
+    } else if (b.dataset.dec !== undefined) {
+      cart[i].qty = Math.max(1, cart[i].qty - 1);
+    } else {
+      cart.splice(i, 1);
     }
+
+    save();
   });
 
+  ui.querySelector("#tg-next").onclick = () => {
+    checkout.hidden = false;
+    ui.querySelector("#tg-next").hidden = true;
+    ui.querySelector("#tg-send").hidden = false;
+    ui.querySelector("#tg-back").hidden = false;
 
-  async function loadCatalog() {
-    const firstPack = document.querySelector(".pack");
-    if (!firstPack) return;
+    players.innerHTML = cart.map((x, i) =>
+      x.game === "ROBLOX" ? "" : `
+        <div class="tg-cart-player">
+          <label>${escapeHTML(x.game)} · ${escapeHTML(x.name)}
+            <input data-player="${i}" maxlength="60"
+              placeholder="ID de jugador" required>
+          </label>
+        </div>
+      `
+    ).join("");
+  };
 
-    const parent = firstPack.parentElement;
+  ui.querySelector("#tg-back").onclick = () => {
+    checkout.hidden = true;
+    ui.querySelector("#tg-next").hidden = false;
+    ui.querySelector("#tg-send").hidden = true;
+    ui.querySelector("#tg-back").hidden = true;
+  };
 
-    const { data, error } = await supabase
-      .from("productos")
-      .select("paquete,precio")
-      .eq("juego", gameKey)
-      .eq("activo", true)
-      .order("precio", { ascending: true });
+  ui.querySelector("#tg-send").onclick = async () => {
+    const button = ui.querySelector("#tg-send");
+    const name = ui.querySelector("#tg-name").value.trim();
+    const contact = ui.querySelector("#tg-contact").value.trim();
 
-    if (error) {
-      console.error("No se pudo actualizar el catálogo:", error);
+    if (!name || !contact) {
+      msg.textContent = "Completá nombre y contacto.";
       return;
     }
 
-    if (!Array.isArray(data)) return;
+    const payload = cart.map((x, i) => ({
+      juego: Object.keys(games).find(k => games[k] === x.game),
+      paquete: x.name,
+      cantidad: x.qty,
+      jugador_id: x.game === "ROBLOX"
+        ? ""
+        : (players.querySelector(`[data-player="${i}"]`)?.value.trim() || "")
+    }));
 
-    document.querySelectorAll(".pack").forEach(pack => pack.remove());
-
-    data.forEach(product => {
-      const price = Number(product.precio);
-      if (!product.paquete || !Number.isSafeInteger(price) || price <= 0) return;
-
-      const pack = document.createElement("div");
-      pack.className = "pack";
-
-      const name = document.createElement("span");
-      name.textContent = product.paquete;
-
-      const amount = document.createElement("b");
-      const priceText = `Gs. ${price.toLocaleString("es-PY")}`;
-      amount.textContent = priceText;
-
-      const link = document.createElement("a");
-      const message = `Hola TIEN GAMES, quiero consultar por: ${gameName} - ${product.paquete} - ${priceText}. ¿Me ayudan con mi pedido?`;
-      link.href = `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`;
-      link.target = "_blank";
-      link.rel = "noopener";
-      link.textContent = "Pedir";
-
-      pack.append(name, amount, link);
-      const note = [...parent.querySelectorAll(":scope > p")]
-        .find(el => el.textContent.includes("Los pedidos se confirman"));
-      parent.insertBefore(pack, note || null);
-    });
-  }
-
-  loadCatalog();
-
-  document.addEventListener("click", event => {
-    const link = event.target.closest(".pack a");
-    if (!link) return;
-
-    event.preventDefault();
-
-    const pack = link.closest(".pack");
-    const packageName = pack.querySelector("span")?.textContent.trim();
-    const priceText = pack.querySelector("b")?.textContent.trim();
-    const price = Number(priceText?.replace(/\D/g, ""));
-
-    if (!packageName || !Number.isInteger(price) || price <= 0) {
-      alert("No se pudo identificar el paquete.");
+    if (payload.some(x => x.juego !== "roblox" && !x.jugador_id)) {
+      msg.textContent = "Completá el ID de cada juego.";
       return;
     }
 
-    selected = { packageName, price };
-    fallbackUrl = link.href;
-
-    overlay.querySelector("#tg-order-package").textContent =
-      `${gameName} · ${packageName} · ${priceText}`;
-
-    playerWrap.style.display = gameKey === "roblox" ? "none" : "block";
-    player.required = gameKey !== "roblox";
-
-    overlay.style.display = "flex";
-    overlay.querySelector("#tg-name").focus();
-  });
-
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-    if (!selected) return;
-    submit.disabled = true;
-    submit.textContent = "Registrando...";
-    message.textContent = "Conectando con TIEN GAMES...";
-
-    const payload = {
-      cliente_nombre: overlay.querySelector("#tg-name").value.trim(),
-      cliente_contacto: overlay.querySelector("#tg-contact").value.trim(),
-      juego: gameName,
-      paquete: selected.packageName,
-      precio: selected.price,
-      jugador_id: gameKey === "roblox" ? "" : player.value.trim(),
-      website: overlay.querySelector("#tg-website").value
-    };
+    button.disabled = true;
+    button.textContent = "Registrando...";
+    msg.textContent = "Verificando productos y precios...";
 
     try {
-      const { data, error } = await supabase.functions.invoke(
-        "registrar-pedido",
-        { body: payload }
-      );
+      const {data, error} = await db.functions.invoke("registrar-carrito", {
+        body: {
+          cliente_nombre: name,
+          cliente_contacto: contact,
+          items: payload
+        }
+      });
 
       if (error || !data?.ok || !data?.pedido?.id) {
         throw new Error(data?.error || "No se pudo registrar el pedido.");
       }
 
-      const orderId = data.pedido.id;
+      const message =
+        "Hola TIEN GAMES, registré un pedido:\n" +
+        cart.map(x => `• ${x.game} — ${x.name} × ${x.qty}`).join("\n") +
+        "\nTotal: " + money(data.total) +
+        "\nReferencia: " + data.pedido.id;
 
-      const text = [
-        "Hola TIEN GAMES, registré un pedido.",
-        `Referencia: ${orderId}`,
-        `Juego: ${gameName}`,
-        `Paquete: ${selected.packageName}`,
-        `Precio: ${selected.price.toLocaleString("es-PY")} Gs.`,
-        `Cliente: ${payload.cliente_nombre}`,
-        `Contacto: ${payload.cliente_contacto}`,
-        payload.jugador_id ? `ID de jugador: ${payload.jugador_id}` : ""
-      ].filter(Boolean).join("\n");
+      cart = [];
+      save();
 
-      const waUrl = `https://wa.me/${whatsapp}?text=${encodeURIComponent(text)}`;
+      msg.textContent = "¡Pedido registrado! Ref. " +
+        data.pedido.id.slice(0, 8).toUpperCase();
 
-      form.innerHTML = `
-        <p class="tg-order-success">Pedido registrado correctamente.</p>
-        <p>Referencia del pedido:</p>
-        <p style="overflow-wrap:anywhere;font-size:.85rem">${orderId}</p>
-        <a class="tg-wa" href="${waUrl}" target="_blank"
-          rel="noopener">Continuar por WhatsApp</a>
-        <button class="tg-cancel" id="tg-finish" type="button">Cerrar</button>
-      `;
+      button.hidden = true;
+      ui.querySelector("#tg-next").hidden = true;
+      ui.querySelector("#tg-back").hidden = true;
 
-      form.querySelector("#tg-finish").addEventListener("click", () => window.location.reload());
+      const a = document.createElement("a");
+      a.href = "https://wa.me/" + whatsapp +
+        "?text=" + encodeURIComponent(message);
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = "Enviar pedido por WhatsApp";
+      a.style.cssText =
+        "display:block;background:#168b54;color:white;padding:12px;" +
+        "border-radius:10px;text-align:center;text-decoration:none;" +
+        "font-weight:800";
+      ui.querySelector("#tg-cart-box").appendChild(a);
 
     } catch (error) {
-      console.error("Error de pedido:", error);
-      message.textContent =
-        error.message || "Error de conexión. Intentá nuevamente.";
-      message.className = "tg-order-error";
-      submit.disabled = false;
-      submit.textContent = "Reintentar";
-
-      if (!form.querySelector(".tg-fallback")) {
-        const link = document.createElement("a");
-        link.className = "tg-wa tg-fallback";
-        link.href = fallbackUrl;
-        link.target = "_blank";
-        link.rel = "noopener";
-        link.textContent = "Consultar por WhatsApp sin registrar";
-        form.appendChild(link);
-      }
+      msg.textContent = error.message || "Error al registrar.";
+      button.disabled = false;
+      button.textContent = "Confirmar pedido";
     }
-  });
+  };
+
+  async function loadCatalog() {
+    const first = document.querySelector(".pack");
+    if (!first) return;
+
+    const parent = first.parentElement;
+
+    const {data, error} = await db
+      .from("productos")
+      .select("paquete,precio")
+      .eq("juego", game)
+      .eq("activo", true)
+      .order("precio");
+
+    if (error || !Array.isArray(data)) {
+      console.error("Error cargando catálogo:", error);
+      return;
+    }
+
+    document.querySelectorAll(".pack").forEach(x => x.remove());
+
+    const note = [...parent.querySelectorAll(":scope > p")]
+      .find(x => x.textContent.includes("Los pedidos se confirman"));
+
+    data.forEach(product => {
+      const price = Number(product.precio);
+      if (!product.paquete || !Number.isSafeInteger(price) || price <= 0) return;
+
+      const card = document.createElement("div");
+      card.className = "pack";
+
+      const title = document.createElement("span");
+      title.textContent = product.paquete;
+
+      const value = document.createElement("b");
+      value.textContent = money(price);
+
+      const add = document.createElement("a");
+      add.href = "#";
+      add.textContent = "Agregar al carrito";
+
+      add.onclick = e => {
+        e.preventDefault();
+
+        const old = cart.find(x =>
+          x.game === games[game] && x.name === product.paquete
+        );
+
+        if (old) {
+          if (old.qty < 500) old.qty++;
+        } else {
+          cart.push({
+            game: games[game],
+            name: product.paquete,
+            price,
+            qty: 1
+          });
+        }
+
+        save();
+        fab.animate(
+          [{transform:"scale(1)"},{transform:"scale(1.12)"},{transform:"scale(1)"}],
+          {duration:220}
+        );
+      };
+
+      card.append(title, value, add);
+      parent.insertBefore(card, note || null);
+    });
+  }
+
+  render();
+  loadCatalog();
 })();
