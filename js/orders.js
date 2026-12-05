@@ -382,3 +382,64 @@
   render();
   loadCatalog();
 })();
+
+/* TIEN GAMES: separar carrito del botón de WhatsApp */
+(() => {
+  const style = document.createElement("style");
+  style.textContent = `
+    #tg-cart-fab {
+      bottom: 82px !important;
+      right: 15px !important;
+      z-index: 30 !important;
+    }
+    .float-wa {
+      bottom: 15px !important;
+      right: 15px !important;
+      z-index: 20 !important;
+    }
+  `;
+  document.head.appendChild(style);
+})();
+
+/* TIEN GAMES - Efecto de luz para todos los paquetes */
+(() => {
+  if (document.getElementById("tg-package-glow")) return;
+
+  const style = document.createElement("style");
+  style.id = "tg-package-glow";
+  style.textContent = `
+    @keyframes tgPackageGlow {
+      0%, 100% {
+        box-shadow:
+          0 0 5px rgba(145,70,255,.30),
+          0 0 12px rgba(145,70,255,.16),
+          inset 0 0 5px rgba(145,70,255,.08);
+      }
+      50% {
+        box-shadow:
+          0 0 10px rgba(145,70,255,.65),
+          0 0 23px rgba(0,210,255,.35),
+          inset 0 0 10px rgba(145,70,255,.15);
+      }
+    }
+
+    .pack {
+      animation: tgPackageGlow 2.8s ease-in-out infinite !important;
+      border: 1px solid rgba(160,100,255,.75) !important;
+      transition: transform .25s ease, box-shadow .25s ease !important;
+    }
+
+    .pack:hover,
+    .pack:active {
+      transform: translateY(-3px) scale(1.015);
+      box-shadow:
+        0 0 14px rgba(160,80,255,.85),
+        0 0 28px rgba(0,210,255,.55) !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pack { animation: none !important; }
+    }
+  `;
+  document.head.appendChild(style);
+})();
