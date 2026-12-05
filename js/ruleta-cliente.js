@@ -51,6 +51,12 @@
       #tg-roulette .spin{max-width:260px;background:linear-gradient(100deg,#9b5cff,#315cff);box-shadow:0 5px 20px #6844ff66;font-size:1.05rem;letter-spacing:.08em}
       #tg-roulette .spin:disabled{opacity:.45}
       #tg-roulette .result{min-height:42px;margin:12px auto 0;padding:10px;border-radius:12px;background:#ffffff0b;color:#e8e4ff;font-weight:800}
+      #tg-roulette .buy-box{margin:18px 2px 2px;padding:16px 12px;border-radius:16px;background:linear-gradient(145deg,#102b42,#11152f);border:1px solid #19d9ff55}
+      #tg-roulette .buy-title{font-weight:900;color:#19d9ff;font-size:1.05rem}
+      #tg-roulette .buy-box p{margin:8px 0;color:#fff}
+      #tg-roulette .buy-box p b{color:#57e6a5}
+      #tg-roulette .buy-btn{width:100%;max-width:280px;margin:8px auto;background:linear-gradient(100deg,#08a879,#0878d1);box-shadow:0 5px 18px #08a87944;font-weight:900}
+      #tg-roulette .buy-box small{display:block;color:#aab5d1;font-size:.75rem;margin-top:5px}
       #tg-roulette details{text-align:left;margin-top:12px;color:#c8d1ec;font-size:.82rem}
       #tg-roulette summary{cursor:pointer;color:#bba8ff;font-weight:800}
       #tg-roulette .note{line-height:1.55}
@@ -64,6 +70,12 @@
     <div class="credit" id="tg-credit">Cargando créditos…</div>
     <button class="spin" id="tg-spin" type="button">🎰 GIRAR</button>
     <div class="result" id="tg-result" aria-live="polite">¡Mucha suerte!</div>
+    <div class="buy-box">
+      <div class="buy-title">💎 ¿TE FALTAN CRÉDITOS?</div>
+      <p>Conseguí 5 créditos por <b>G. 2.500</b></p>
+      <button class="buy-btn" id="tg-buy" type="button">💳 COMPRAR 5 CRÉDITOS</button>
+      <small>Los créditos se acreditan después de confirmar el pago.</small>
+    </div>
   `;
 
   host.insertBefore(panel, host.querySelector("h2") || host.firstChild);
@@ -185,6 +197,31 @@
   }
 
   button.addEventListener("click", spin);
+
+  panel.querySelector("#tg-buy").addEventListener("click", async () => {
+    let nombre = "Cliente TIEN GAMES";
+    try {
+      const { data } = await db.auth.getUser();
+      const user = data && data.user;
+      if (user) {
+        const meta = user.user_metadata || {};
+        nombre = meta.full_name || meta.name || user.email || nombre;
+      }
+    } catch (e) {}
+
+    const mensaje =
+      "Hola TIEN GAMES. Quiero comprar 5 créditos para la ruleta.\n" +
+      "Precio: G. 2.500\n" +
+      "Cliente: " + nombre + "\n" +
+      "Por favor, envíenme los datos para realizar el pago.";
+
+    window.open(
+      "https://wa.me/595986113175?text=" + encodeURIComponent(mensaje),
+      "_blank",
+      "noopener"
+    );
+  });
+
   refresh();
 })();
 EPF
