@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b22">
+<title>TIEN GAMES CHAT</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b141a;color:#e9edef;font-family:Arial,sans-serif}
+button,input{font:inherit}
+#app{max-width:520px;margin:auto;min-height:100vh;background:#111b21}
+header{height:70px;background:#202c33;display:flex;align-items:center;padding:0 18px;gap:12px}
+.logo{width:43px;height:43px;border-radius:50%;background:#00a884;display:grid;place-items:center;font-size:22px}
+header h2{font-size:19px;margin:0}
+header small{color:#00a884}
+.screen{padding:24px 18px}
+.hidden{display:none!important}
+.card{background:#202c33;border-radius:17px;padding:23px}
+h1{font-size:25px;margin:0 0 10px}
+p{color:#aebac1;line-height:1.5}
+input{width:100%;padding:15px;margin:9px 0;background:#111b21;color:white;border:1px solid #34434c;border-radius:11px;outline:none}
+input:focus{border-color:#00a884}
+button{width:100%;padding:15px;border:0;border-radius:10px;background:#00a884;color:#fff;font-weight:bold;margin-top:12px}
+button:disabled{opacity:.5}
+#msg{font-size:14px;min-height:22px;color:#ff9b9b}
+.avatar{width:75px;height:75px;border-radius:50%;background:#263d43;display:grid;place-items:center;font-size:30px;margin:15px auto}
+#username{font-size:18px}
+.chatrow{padding:17px;border-bottom:1px solid #26343b;display:flex;align-items:center;gap:13px}
+.chatrow .avatar{width:49px;height:49px;margin:0;font-size:20px}
+.muted{color:#8696a0;font-size:13px}
+.topline{display:flex;justify-content:space-between;align-items:center}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <div class="logo">💬</div>
+ <div><h2>TIEN GAMES CHAT</h2><small>Mensajería</small></div>
+</header>
+
+<section id="loading" class="screen">
+ <p>Conectando con TIEN GAMES CHAT...</p>
+</section>
+
+<section id="setup" class="screen hidden">
+ <div class="card">
+  <div class="avatar">👤</div>
+  <h1>¡Creá tu usuario!</h1>
+  <p>Elegí cómo te van a encontrar las demás personas en TIEN GAMES CHAT.</p>
+  <form id="profileForm">
+   <label>Nombre para mostrar</label>
+   <input id="displayName" maxlength="35" required placeholder="Ejemplo: Lucas">
+   <label>Tu nombre de usuario</label>
+   <input id="username" maxlength="20" required placeholder="@lucas123" autocomplete="username">
+   <small class="muted">Usá letras, números y guion bajo. Sin espacios.</small>
+   <label>Foto de perfil (opcional)</label>
+   <input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp">
+   <button id="saveBtn" type="submit">Crear mi usuario</button>
+  </form>
+  <p id="msg"></p>
+ </div>
+</section>
+
+<section id="home" class="hidden">
+ <div class="screen">
+  <div class="topline">
+   <div><h1>Chats</h1><p id="myProfile"></p></div>
+   <button id="logout" style="width:auto;padding:11px;margin:0">Salir</button>
+  </div>
+  <input id="search" placeholder="Buscar usuario por @nombre">
+  <button id="searchBtn">Buscar personas</button>
+  <div id="searchResults"></div>
+ </div>
+ <div id="chatList">
+  <div class="chatrow">
+   <div class="avatar">💬</div>
+   <div><b>Bienvenido a TIEN GAMES CHAT</b><div class="muted">Tu espacio de mensajes está preparado.</div></div>
+  </div>
+ </div>
+</section>
+</div>
+
+<script>
+(async function(){
+ const db=window.tgSupabase;
+ const $=id=>document.getElementById(id);
+ let currentUser=null;
+
+ function show(id){
+  ["loading","setup","home"].forEach(x=>$(x).classList.toggle("hidden",x!==id));
+ }
+ function message(t){$("msg").textContent=t}
+ function cleanUsername(v){
+  return v.trim().replace(/^@/,"").toLowerCase();
+ }
+
+ try{
+  const {data:{session},error}=await db.auth.getSession();
+  if(error) throw error;
+
+  if(!session){
+   location.href="cuenta.html?next=social.html";
+   return;
+  }
+
+  currentUser=session.user;
+
+  const {data:profile,error:profileError}=await db
+   .from("social_perfiles")
+   .select("user_id,username,nombre_visible,avatar_path")
+   .eq("user_id",currentUser.id)
+   .maybeSingle();
+
+  if(profileError) throw profileError;
+
+  if(profile){
+   enterChat(profile);
+  }else{
+   const meta=currentUser.user_metadata||{};
+   $("displayName").value=meta.full_name||meta.name||(currentUser.email||"").split("@")[0];
+   show("setup");
+  }
+ }catch(e){
+  show("setup");
+  message("No se pudo conectar: "+e.message);
+ }
+
+ $("profileForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const btn=$("saveBtn");
+  btn.disabled=true;
+  message("");
+
+  const nombre=$("displayName").value.trim();
+  const username=cleanUsername($("username").value);
+
+  if(!/^[a-z0-9_]{3,20}$/.test(username)){
+   message("El @usuario debe tener entre 3 y 20 caracteres: letras, números o _.");
+   btn.disabled=false;
+   return;
+  }
+
+  if(nombre.length<2){
+   message("Escribí un nombre de al menos 2 caracteres.");
+   btn.disabled=false;
+   return;
+  }
+
+  let avatarPath=null;
+  const file=$("avatarFile").files[0];
+
+  try{
+   if(file){
+    if(file.size>2*1024*1024) throw new Error("La foto debe pesar menos de 2 MB.");
+    if(!["image/jpeg","image/png","image/webp"].includes(file.type))
+     throw new Error("Usá una imagen JPG, PNG o WebP.");
+
+    const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+    avatarPath=currentUser.id+"/avatar."+ext;
+
+    const upload=await db.storage.from("social-avatars")
+     .upload(avatarPath,file,{upsert:true,contentType:file.type});
+
+    if(upload.error) throw upload.error;
+   }
+
+   const {data,error}=await db.from("social_perfiles").insert({
+    user_id:currentUser.id,
+    username:username,
+    nombre_visible:nombre,
+    bio:"",
+    avatar_path:avatarPath
+   }).select().single();
+
+   if(error){
+    if(error.code==="23505"){
+     throw new Error("Ese @usuario ya está ocupado. Elegí otro.");
+    }
+    throw error;
+   }
+
+   enterChat(data);
+  }catch(err){
+   message(err.message||"No se pudo crear el usuario.");
+  }finally{
+   btn.disabled=false;
+  }
+ });
+
+ function enterChat(profile){
+  show("home");
+  $("myProfile").textContent=profile.nombre_visible+" · @"+profile.username;
+ }
+
+ $("logout").addEventListener("click",async()=>{
+  await db.auth.signOut();
+  location.href="cuenta.html";
+ });
+
+ $("searchBtn").addEventListener("click",async()=>{
+  const username=cleanUsername($("search").value);
+  const results=$("searchResults");
+  results.innerHTML="";
+
+  if(username.length<3){
+   results.textContent="Escribí al menos 3 caracteres.";
+   return;
+  }
+
+  const {data,error}=await db.from("social_perfiles")
+   .select("user_id,username,nombre_visible,avatar_path")
+   .ilike("username",username)
+   .neq("user_id",currentUser.id)
+   .limit(1);
+
+  if(error){
+   results.textContent="No se pudo buscar. Intentá de nuevo.";
+   return;
+  }
+
+  if(!data.length){
+   results.textContent="No encontramos ese usuario.";
+   return;
+  }
+
+  const p=data[0];
+  const row=document.createElement("div");
+  row.className="chatrow";
+  const info=document.createElement("div");
+  info.innerHTML="<b></b><div class='muted'></div>";
+  info.querySelector("b").textContent=p.nombre_visible;
+  info.querySelector(".muted").textContent="@"+p.username;
+  row.append(info);
+  results.append(row);
+ });
+})();
+</script>
+</body>
+</html>

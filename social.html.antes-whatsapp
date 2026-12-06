@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070d19">
+<title>TIEN GAMES CHAT</title>
+<link rel="stylesheet" href="css/social.css">
+</head>
+<body>
+<div id="app" class="hidden">
+<header class="topbar">
+ <div class="logo">💬</div>
+ <div class="brand"><h2>TIEN GAMES CHAT</h2><small>Conectá con la comunidad</small></div>
+</header>
+
+<div id="status" class="notice">Conectando...</div>
+
+<div class="layout">
+<aside class="sidebar">
+ <div class="profile">
+  <img id="myAvatar" alt="Mi foto de perfil">
+  <div><strong id="myName">Mi perfil</strong><small id="myHandle">@usuario</small></div>
+ </div>
+
+ <div class="panel">
+  <h2>Buscar jugadores</h2>
+  <div class="searchline">
+   <input id="searchUser" placeholder="Buscar @usuario">
+   <button id="searchBtn">Buscar</button>
+  </div>
+  <div id="searchResults"></div>
+ </div>
+
+ <div class="panel">
+  <div class="tabs">
+   <button data-tab="friends" class="active">Amigos</button>
+   <button data-tab="requests">Solicitudes <span id="requestCount"></span></button>
+  </div>
+  <section id="friendsTab">
+   <div id="friendsList"><div class="empty">Cargando amigos...</div></div>
+  </section>
+  <section id="requestsTab" class="hidden">
+   <h2>Recibidas</h2>
+   <div id="requestsList"></div>
+   <h2>Enviadas</h2>
+   <div id="sentList"></div>
+  </section>
+ </div>
+
+ <div class="panel">
+  <h2>Mi cuenta social</h2>
+  <label for="avatarFile">Cambiar foto de perfil</label>
+  <input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp">
+ </div>
+</aside>
+
+<main class="main">
+ <section id="chatPanel">
+  <div class="chathead" id="chatTitle">💬 Seleccioná un amigo para conversar</div>
+  <div id="messages">
+   <div class="empty">Tus conversaciones aparecerán aquí.</div>
+  </div>
+  <div class="chattools">
+   <label class="filebtn" for="chatImage">📷</label>
+   <input id="chatImage" type="file" accept="image/*" hidden disabled>
+   <input id="messageInput" placeholder="Escribí un mensaje..." disabled>
+   <button id="sendBtn" disabled>Enviar</button>
+  </div>
+  <div class="chatactions">
+   <button id="reportBtn" class="danger" disabled>Reportar usuario</button>
+   <button id="blockBtn" disabled>Bloquear</button>
+  </div>
+ </section>
+</main>
+</div>
+
+<section id="setup" class="hidden">
+ <div class="panel">
+  <div class="logo">💬</div>
+  <h1>Creá tu perfil social</h1>
+  <p>Usá tu cuenta de TIEN GAMES y elegí cómo querés aparecer en la comunidad.</p>
+  <label for="newDisplay">Nombre visible</label>
+  <input id="newDisplay" maxlength="35" placeholder="Tu nombre">
+  <label for="newUsername">Nombre de usuario único</label>
+  <input id="newUsername" maxlength="20" placeholder="@usuario">
+  <p class="muted">Entre 3 y 20 caracteres. Letras, números y guion bajo.</p>
+  <label for="newBio">Presentación (opcional)</label>
+  <input id="newBio" maxlength="160" placeholder="Contá algo sobre vos">
+  <button id="saveProfile">Crear mi perfil</button>
+ </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/social.js"></script>
+</body>
+</html>
