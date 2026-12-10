@@ -156,8 +156,17 @@ async function enviarTexto(txt){
 txt=String(txt||"").trim();if(!txt)return true;
 if(estadoChat==="survey_pending")return false;
 var er=box.querySelector(".er");er.textContent="";
-var r=await db.from("mensajes").insert({user_id:uid,de_admin:false,cuerpo:txt});
-if(r.error){er.textContent=/demasiados/i.test(r.error.message||"")?"Enviaste muchos mensajes. Esperá un rato.":"No se pudo enviar. Probá de nuevo.";return false}
+var r;
+if(txt.indexOf("[[TGIMG:")===0){
+ r=await db.from("mensajes").insert({user_id:uid,de_admin:false,cuerpo:txt});
+}else{
+ r=await db.functions.invoke("asistente-chat",{body:{message:txt}});
+}
+if(r.error || (r.data && r.data.error)){
+ var detalle=(r.data&&r.data.error)||((r.error&&r.error.message)||"");
+ er.textContent=/429|muchos|límite|limit/i.test(detalle)?"El asistente está ocupado. Esperá un momento y probá de nuevo.":"No se pudo enviar. Probá de nuevo.";
+ return false;
+}
 forzar=true;await refrescar();
 var pb=await db.from("perfiles").select("ban_tipo,ban_hasta").eq("id",uid).maybeSingle();
 if(pb.data&&(pb.data.ban_tipo==="permanente"||(pb.data.ban_tipo==="temporal"&&pb.data.ban_hasta&&new Date(pb.data.ban_hasta)>new Date())))location.reload();
