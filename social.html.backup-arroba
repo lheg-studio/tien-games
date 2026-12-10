@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07132d">
+<title>TIEN GAMES SOCIAL</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#173b78,transparent 48%),#050b19;color:#f4f7ff;font:15px system-ui}
+header{padding:16px 20px;background:#071126;border-bottom:1px solid #1b3767;display:flex;justify-content:space-between;position:sticky;top:0}
+a{color:#9ecaff;text-decoration:none;font-weight:800}
+.brand{color:white;font-weight:1000}
+.brand span{color:#45b6ff}
+main{max-width:1100px;margin:22px auto;padding:0 12px}
+.box{background:#0b1730;border:1px solid #1c3b6d;border-radius:18px;overflow:hidden}
+.head{padding:18px;border-bottom:1px solid #1c3b6d}
+.grid{display:grid;grid-template-columns:320px 1fr;min-height:620px}
+.side{padding:14px;border-right:1px solid #1c3b6d}
+.main{display:flex;flex-direction:column;min-width:0}
+.card{background:#101f3d;border:1px solid #24436f;border-radius:13px;padding:13px;margin-bottom:12px}
+input,textarea,button{font:inherit;border-radius:10px;padding:11px;margin:5px 0}
+input,textarea{width:100%;background:#071126;color:white;border:1px solid #2b4773}
+button{border:0;background:linear-gradient(110deg,#168dff,#2855dc);color:white;font-weight:850;cursor:pointer}
+button:disabled{opacity:.5}
+.row{display:flex;gap:6px}
+.row input{flex:1;min-width:0}
+.muted{color:#91a5c9}
+.small{font-size:.82rem}
+.hidden{display:none!important}
+.list{display:grid;gap:7px}
+.item{width:100%;text-align:left;background:#101f3d;border:1px solid #28466f;display:flex;gap:9px;align-items:center}
+.avatar{width:38px;height:38px;border-radius:50%;background:#214b87;display:grid;place-items:center;flex:none;font-weight:900}
+.chathead{padding:13px 16px;border-bottom:1px solid #1c3b6d;display:flex;gap:10px;align-items:center}
+.grow{flex:1}
+.messages{padding:16px;display:flex;flex-direction:column;gap:8px;overflow:auto;flex:1;min-height:400px;max-height:65vh}
+.bubble{max-width:78%;padding:10px 13px;border-radius:14px;background:#142443;border:1px solid #29466f;align-self:flex-start;overflow-wrap:anywhere}
+.mine{align-self:flex-end;background:linear-gradient(130deg,#1269df,#1d4bb0)}
+.bubble small{display:block;margin-top:5px;color:#c0d6fa;font-size:.7rem}
+.bubble img{max-width:230px;max-height:230px;border-radius:9px;display:block}
+.composer{display:flex;gap:7px;padding:12px;border-top:1px solid #1c3b6d}
+.composer input{flex:1;margin:0}
+.empty{margin:auto;text-align:center;color:#91a5c9;padding:25px}
+@media(max-width:740px){.grid{grid-template-columns:1fr}.side{border:0;border-bottom:1px solid #1c3b6d}.messages{min-height:330px;max-height:55vh}}
+</style>
+</head>
+<body>
+<header>
+<a class="brand" href="index.html">♛ TIEN <span>GAMES SOCIAL</span></a>
+<a href="cuenta.html">← Mi cuenta</a>
+</header>
+<main>
+<section class="box">
+<div class="head">
+<b>Tu comunidad gamer</b>
+<div class="muted small">Agregá amigos y conversá en privado.</div>
+</div>
+
+<div id="need" class="card hidden">
+Iniciá sesión para usar Social.
+<a href="cuenta.html">Ir a Mi cuenta</a>
+</div>
+
+<div id="app" class="grid hidden">
+<aside class="side">
+
+<div class="card">
+<b>Mi perfil</b>
+<div id="myProfile" class="muted small">Cargando…</div>
+<form id="profileForm" class="hidden">
+<input id="username" required minlength="3" maxlength="20"
+pattern="[a-z0-9_]+" placeholder="@usuario">
+<input id="display" required maxlength="40" placeholder="Nombre visible">
+<textarea id="bio" maxlength="160" placeholder="Sobre vos"></textarea>
+<button>Guardar perfil</button>
+<p id="profileMsg" class="small muted"></p>
+</form>
+</div>
+
+<div class="card">
+<b>Agregar contacto</b>
+<form id="addForm" class="row">
+<input id="searchUser" placeholder="@usuario" required>
+<button>Enviar</button>
+</form>
+<p id="addMsg" class="small muted"></p>
+</div>
+
+<div class="card">
+<b>Solicitudes recibidas</b>
+<div id="requests" class="list small muted">Cargando…</div>
+</div>
+
+<div class="card">
+<b>Contactos</b>
+<div id="contacts" class="list small muted">Cargando…</div>
+</div>
+
+</aside>
+
+<section class="main">
+<div id="empty" class="empty">
+<div style="font-size:35px">💬</div>
+<b>Elegí una conversación</b>
+</div>
+
+<div id="chat" class="hidden" style="display:flex;flex-direction:column;flex:1">
+<div class="chathead">
+<div id="otherAvatar" class="avatar">TG</div>
+<div class="grow">
+<b id="otherName">Usuario</b>
+<div id="online" class="muted small">Desconectado</div>
+</div>
+<button id="report">Reportar</button>
+</div>
+
+<div id="messages" class="messages"></div>
+
+<form id="send" class="composer">
+<label for="file" style="padding:10px;border:1px solid #29466f;border-radius:10px">＋</label>
+<input id="file" type="file" accept="image/*" hidden>
+<input id="text" placeholder="Escribí un mensaje…" maxlength="2000">
+<button id="sendBtn">Enviar</button>
+</form>
+</div>
+</section>
+</div>
+</section>
+</main>
+
+<script>
+(()=>{
+const db=window.tgSupabase;
+const $=id=>document.getElementById(id);
+if(!db)return;
+
+let me=null,profile=null,active=null,channel=null;
+let people={};
+
+const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
+const when=s=>new Date(s).toLocaleString("es-PY",{
+hour:"2-digit",minute:"2-digit",day:"2-digit",month:"short"
+});
+
+async function start(){
+const r=await db.auth.getSession();
+
+if(!r.data.session){
+$("need").classList.remove("hidden");
+return;
+}
+
+me=r.data.session.user;
+
+const p=await db.from("social_perfiles")
+.select("*").eq("user_id",me.id).maybeSingle();
+
+if(p.error){
+alert("No se pudo consultar tu perfil Social.");
+return;
+}
+
+profile=p.data;
+$("app").classList.remove("hidden");
+
+if(!profile){
+$("myProfile").textContent="Creá tu @usuario único para comenzar.";
+$("profileForm").classList.remove("hidden");
+$("display").value=me.user_metadata?.name||me.email.split("@")[0];
+}else{
+renderProfile();
+}
+
+await Promise.all([loadRequests(),loadContacts()]);
+}
+
+function renderProfile(){
+$("myProfile").innerHTML="<b>"+esc(profile.nombre_visible)+
+"</b><br>@"+esc(profile.username);
+
+$("profileForm").classList.remove("hidden");
+$("username").value=profile.username;
+$("display").value=profile.nombre_visible;
+$("bio").value=profile.bio||"";
+}
+
+$("profileForm").onsubmit=async e=>{
+e.preventDefault();
+
+const v={
+username:$("username").value.trim().replace(/^@/,"").toLowerCase(),
+nombre_visible:$("display").value.trim(),
+bio:$("bio").value.trim()
+};
+
+if(!/^[a-z0-9_]{3,20}$/.test(v.username)){
+$("profileMsg").textContent="El usuario debe tener 3 a 20 caracteres: letras, números o _";
+return;
+}
+
+const r=profile
+?await db.from("social_perfiles").update({
+...v,updated_at:new Date().toISOString()
+}).eq("user_id",me.id)
+:await db.from("social_perfiles").insert({user_id:me.id,...v});
+
+$("profileMsg").textContent=r.error
+?(r.error.code==="23505"?"Ese @usuario ya está ocupado.":r.error.message)
+:"Perfil guardado.";
+
+if(!r.error){
+const p=await db.from("social_perfiles")
+.select("*").eq("user_id",me.id).single();
+profile=p.data;
+renderProfile();
+}
+};
+
+$("addForm").onsubmit=async e=>{
+e.preventDefault();
+
+if(!profile){
+$("addMsg").textContent="Primero creá tu perfil.";
+return;
+}
+
+const n=$("searchUser").value.trim().replace(/^@/,"").toLowerCase();
+
+const q=await db.from("social_perfiles")
+.select("user_id,username")
+.eq("username",n).maybeSingle();
+
+if(q.error||!q.data){
+$("addMsg").textContent="No encontramos ese usuario.";
+return;
+}
+
+if(q.data.user_id===me.id){
+$("addMsg").textContent="Ese es tu propio usuario.";
+return;
+}
+
+const existing=await db.from("social_solicitudes")
+.select("id")
+.or("and(emisor.eq."+me.id+",receptor.eq."+q.data.user_id+"),and(emisor.eq."+q.data.user_id+",receptor.eq."+me.id+")")
+.limit(1);
+
+if(existing.data?.length){
+$("addMsg").textContent="Ya existe una solicitud entre ustedes.";
+return;
+}
+
+const friendship=await db.from("social_amistades")
+.select("usuario1")
+.or("and(usuario1.eq."+me.id+",usuario2.eq."+q.data.user_id+"),and(usuario1.eq."+q.data.user_id+",usuario2.eq."+me.id+")")
+.limit(1);
+
+if(friendship.data?.length){
+$("addMsg").textContent="Ya son contactos.";
+return;
+}
+
+const ins=await db.from("social_solicitudes").insert({
+emisor:me.id,receptor:q.data.user_id
+});
+
+$("addMsg").textContent=ins.error
+?"No se pudo enviar la solicitud."
+:"Solicitud enviada a @"+q.data.username;
+};
+
+async function loadRequests(){
+const q=await db.from("social_solicitudes")
+.select("*").eq("receptor",me.id)
+.eq("estado","pendiente")
+.order("created_at",{ascending:false});
+
+if(q.error||!q.data?.length){
+$("requests").textContent="No hay solicitudes pendientes.";
+return;
+}
+
+const ps=await db.from("social_perfiles")
+.select("*").in("user_id",q.data.map(x=>x.emisor));
+
+const map=Object.fromEntries((ps.data||[]).map(x=>[x.user_id,x]));
+
+$("requests").innerHTML=q.data.map(x=>
+'<div class="card"><b>@'+esc(map[x.emisor]?.username||"gamer")+
+'</b><br><button data-yes="'+x.id+'">Aceptar</button> '+
+'<button data-no="'+x.id+'">Rechazar</button></div>'
+).join("");
+
+$("requests").querySelectorAll("button").forEach(b=>{
+b.onclick=async()=>{
+const id=b.dataset.yes||b.dataset.no;
+const a=await db.rpc("social_responder_solicitud",{
+p_solicitud:id,p_aceptar:!!b.dataset.yes
+});
+if(a.error)alert(a.error.message);
+await loadRequests();
+await loadContacts();
+};
+});
+}
+
+async function loadContacts(){
+const q=await db.from("social_amistades")
+.select("*")
+.or("usuario1.eq."+me.id+",usuario2.eq."+me.id);
+
+if(q.error){
+$("contacts").textContent="No se pudieron cargar los contactos.";
+return;
+}
+
+const ids=(q.data||[]).map(x=>
+x.usuario1===me.id?x.usuario2:x.usuario1
+);
+
+if(!ids.length){
+$("contacts").textContent="Todavía no tenés contactos.";
+return;
+}
+
+const [ps,cs]=await Promise.all([
+db.from("social_perfiles").select("*").in("user_id",ids),
+db.from("social_conversaciones").select("*")
+.or("usuario1.eq."+me.id+",usuario2.eq."+me.id)
+]);
+
+people=Object.fromEntries((ps.data||[]).map(x=>[x.user_id,x]));
+
+const conv=Object.fromEntries((cs.data||[]).map(x=>[
+x.usuario1===me.id?x.usuario2:x.usuario1,x
+]));
+
+$("contacts").innerHTML=ids.map(id=>
+'<button class="item" data-id="'+id+'">'+
+'<span class="avatar">'+esc((people[id]?.nombre_visible||"TG").slice(0,2).toUpperCase())+
+'</span><span><b>'+esc(people[id]?.nombre_visible||"Gamer")+
+'</b><br><span class="muted small">@'+esc(people[id]?.username||"")+
+'</span></span></button>'
+).join("");
+
+$("contacts").querySelectorAll("[data-id]").forEach(b=>{
+b.onclick=()=>{
+const id=b.dataset.id;
+if(conv[id])open(conv[id],people[id]);
+};
+});
+}
+
+async function open(c,p){
+active={c,p};
+$("empty").classList.add("hidden");
+$("chat").classList.remove("hidden");
+$("otherName").textContent=p.nombre_visible+" · @"+p.username;
+$("otherAvatar").textContent=(p.nombre_visible||"TG").slice(0,2).toUpperCase();
+
+await loadMessages();
+
+if(channel)await db.removeChannel(channel);
+
+channel=db.channel("social-"+c.id,{
+config:{presence:{key:me.id}}
+})
+.on("postgres_changes",{
+event:"INSERT",schema:"public",table:"social_mensajes",
+filter:"conversacion_id=eq."+c.id
+},loadMessages)
+.on("presence",{event:"sync"},()=>{
+const state=channel.presenceState();
+$("online").textContent=Object.keys(state).some(k=>k!==me.id)
+?"● En línea":"Desconectado";
+})
+.on("broadcast",{event:"typing"},({payload})=>{
+if(payload.user!==me.id){
+$("online").textContent=payload.typing?"Escribiendo…":"Conectado";
+}
+})
+.subscribe(status=>{
+if(status==="SUBSCRIBED")channel.track({user:me.id});
+});
+}
+
+async function loadMessages(){
+if(!active)return;
+
+const q=await db.from("social_mensajes")
+.select("*")
+.eq("conversacion_id",active.c.id)
+.order("created_at",{ascending:true})
+.limit(250);
+
+if(q.error){
+$("messages").textContent="No se pudieron cargar los mensajes.";
+return;
+}
+
+let html="";
+
+for(const m of q.data){
+let img="";
+
+if(m.imagen_path){
+const s=await db.storage.from("social-chat")
+.createSignedUrl(m.imagen_path,1800);
+
+if(s.data?.signedUrl){
+img='<img src="'+esc(s.data.signedUrl)+'" alt="Imagen">';
+}
+}
+
+html+='<div class="bubble '+(m.emisor===me.id?"mine":"")+'">'+
+esc(m.contenido).replace(/\n/g,"<br>")+
+img+'<small>'+when(m.created_at)+'</small></div>';
+}
+
+$("messages").innerHTML=html||'<div class="empty">Todavía no hay mensajes. ¡Saludá!</div>';
+$("messages").scrollTop=$("messages").scrollHeight;
+}
+
+$("send").onsubmit=async e=>{
+e.preventDefault();
+
+if(!active)return;
+
+const t=$("text").value.trim();
+const f=$("file").files[0];
+
+if(!t&&!f)return;
+
+$("sendBtn").disabled=true;
+
+let path=null;
+
+if(f){
+if(!f.type.startsWith("image/")||f.size>5242880){
+alert("La imagen debe pesar como máximo 5 MB.");
+$("sendBtn").disabled=false;
+return;
+}
+
+path=active.c.id+"/"+crypto.randomUUID()+"."+
+((f.name.split(".").pop()||"jpg").replace(/[^a-z0-9]/gi,""));
+
+const u=await db.storage.from("social-chat").upload(path,f,{
+contentType:f.type
+});
+
+if(u.error){
+alert("No se pudo subir la imagen.");
+$("sendBtn").disabled=false;
+return;
+}
+}
+
+const r=await db.from("social_mensajes").insert({
+conversacion_id:active.c.id,
+emisor:me.id,
+contenido:t||null,
+imagen_path:path
+});
+
+$("sendBtn").disabled=false;
+
+if(r.error){
+alert("No se pudo enviar el mensaje: "+r.error.message);
+return;
+}
+
+$("text").value="";
+$("file").value="";
+await loadMessages();
+};
+
+$("report").onclick=async()=>{
+if(!active)return;
+
+const cat=prompt(
+"Motivo: acoso, spam, suplantacion, contenido, amenazas u otro",
+"acoso"
+);
+
+if(!cat)return;
+
+const allowed=["acoso","spam","suplantacion","contenido","amenazas","otro"];
+
+if(!allowed.includes(cat.trim().toLowerCase())){
+alert("Categoría no válida.");
+return;
+}
+
+const d=prompt("Descripción (opcional):","")||"";
+
+const r=await db.rpc("social_reportar_usuario",{
+p_reportado:active.p.user_id,
+p_categoria:cat.trim().toLowerCase(),
+p_descripcion:d,
+p_conversacion:active.c.id
+});
+
+alert(r.error?r.error.message:
+"Reporte enviado. Gracias por ayudarnos.");
+};
+
+start().catch(e=>{
+console.error(e);
+alert("Error al iniciar TIEN GAMES Social.");
+});
+})();
+</script>
+</body>
+</html>

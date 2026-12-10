@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07132d">
+<title>Moderación Social | TIEN GAMES</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#173b78,transparent 48%),#050b19;color:white;font:15px system-ui}
+header{padding:17px 20px;background:#071126;border-bottom:1px solid #1c3c70;display:flex;justify-content:space-between}
+a{color:#9bcaff;text-decoration:none;font-weight:800}
+main{max-width:1150px;margin:25px auto;padding:0 14px}
+.card{background:#0c1730;border:1px solid #1b3767;border-radius:16px;padding:17px;margin-bottom:14px}
+.hidden{display:none!important}
+input,select,textarea,button{font:inherit;border-radius:10px;padding:11px;margin:5px 0}
+input,select,textarea{background:#071126;color:white;border:1px solid #2b4773;width:100%}
+button{background:linear-gradient(110deg,#168dff,#2855dc);border:0;color:white;font-weight:850;cursor:pointer}
+.layout{display:grid;grid-template-columns:370px 1fr;gap:14px}
+.report{width:100%;text-align:left;background:#101f3c;border:1px solid #28436c;margin:5px 0}
+.report.active{border-color:#39aaff}
+.muted{color:#91a5c9}
+.small{font-size:.82rem}
+.row{display:flex;gap:8px;align-items:center}
+.bubble{padding:10px 13px;margin:8px 0;border-radius:13px;background:#142443;border:1px solid #29466f;max-width:85%;overflow-wrap:anywhere}
+.bubble.mine{margin-left:auto;background:#174b9d}
+.bubble img{max-width:250px;max-height:250px;display:block;border-radius:9px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<b>♛ TIEN GAMES · MODERACIÓN SOCIAL</b>
+<a href="admin.html">← Panel principal</a>
+</header>
+
+<main>
+<section id="login" class="card">
+<h1>Acceso administrativo</h1>
+<form id="loginForm">
+<input id="email" type="email" required placeholder="Correo administrativo">
+<input id="password" type="password" required placeholder="Contraseña">
+<button>Iniciar sesión</button>
+</form>
+<p id="loginMsg" class="muted"></p>
+</section>
+
+<section id="panel" class="hidden">
+<div class="card">
+<div class="row">
+<div style="flex:1">
+<h1 style="margin:0">Reportes de usuarios</h1>
+<p class="muted">Revisión privada y auditada de conversaciones reportadas.</p>
+</div>
+<button id="refresh">Actualizar</button>
+<button id="logout">Salir</button>
+</div>
+</div>
+
+<div class="layout">
+<div class="card">
+<h2>Reportes recibidos</h2>
+<div id="reports" class="muted">Cargando…</div>
+</div>
+
+<div>
+<div class="card" id="detail">
+<p class="muted">Seleccioná un reporte para revisar sus detalles.</p>
+</div>
+
+<div class="card hidden" id="review">
+<h2>Conversación reportada</h2>
+<p id="auditNote" class="muted small">
+La apertura se registra internamente en la auditoría.
+</p>
+<div id="thread"></div>
+
+<div id="sanctionBox" class="hidden">
+<h3>Medida sobre TIEN GAMES Social</h3>
+<select id="sanctionType">
+<option value="temporal">Suspensión temporal</option>
+<option value="permanente">Suspensión permanente</option>
+</select>
+<input id="hours" type="number" min="1" max="8760" value="24">
+<textarea id="reason" maxlength="500" placeholder="Motivo de la sanción"></textarea>
+<div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+<button type="button" id="quick24">24 horas</button>
+<button type="button" id="quick7">7 días</button>
+<button type="button" id="quickPermanent">Permanente</button>
+</div>
+
+<button id="applySanction">Aplicar sanción Social</button>
+<button type="button" id="removeSanction">Retirar sanción</button>
+
+<p id="sanctionMsg" class="muted small"></p>
+
+<hr>
+<h3>Estado del reporte</h3>
+
+<select id="reportStatus">
+<option value="pendiente">Pendiente</option>
+<option value="revisando">En revisión</option>
+<option value="resuelto">Resuelto</option>
+<option value="descartado">Descartado</option>
+</select>
+
+<button type="button" id="saveReportStatus">Guardar estado</button>
+<p id="statusMsg" class="muted small"></p>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+
+<script>
+(()=>{
+const db=window.tgSupabase;
+const $=id=>document.getElementById(id);
+if(!db)return;
+
+let selected=null;
+
+const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
+const fmt=d=>new Date(d).toLocaleString("es-PY");
+
+async function isAdmin(){
+const {data:{user}}=await db.auth.getUser();
+if(!user)return false;
+
+const {data,error}=await db.from("Administradores")
+.select("Usuario_id")
+.eq("Usuario_id",user.id)
+.maybeSingle();
+
+return !error&&!!data;
+}
+
+async function enter(){
+if(!await isAdmin()){
+await db.auth.signOut();
+$("login").classList.remove("hidden");
+$("panel").classList.add("hidden");
+$("loginMsg").textContent="Acceso denegado.";
+return;
+}
+
+$("login").classList.add("hidden");
+$("panel").classList.remove("hidden");
+await loadReports();
+}
+
+$("loginForm").onsubmit=async e=>{
+e.preventDefault();
+
+$("loginMsg").textContent="Verificando…";
+
+const r=await db.auth.signInWithPassword({
+email:$("email").value.trim(),
+password:$("password").value
+});
+
+if(r.error){
+$("loginMsg").textContent="Credenciales incorrectas.";
+return;
+}
+
+await enter();
+};
+
+$("logout").onclick=async()=>{
+await db.auth.signOut();
+location.reload();
+};
+
+$("refresh").onclick=loadReports;
+
+async function loadReports(){
+const {data,error}=await db.from("social_reportes")
+.select("*")
+.order("created_at",{ascending:false})
+.limit(100);
+
+if(error){
+$("reports").textContent="No se pudieron cargar los reportes. Verificá los permisos.";
+return;
+}
+
+if(!data?.length){
+$("reports").textContent="No hay reportes recibidos.";
+return;
+}
+
+const ids=[...new Set(data.flatMap(r=>[r.reportante,r.reportado]))];
+
+const {data:ps}=await db.from("social_perfiles")
+.select("user_id,username,nombre_visible")
+.in("user_id",ids);
+
+const map=Object.fromEntries((ps||[]).map(p=>[p.user_id,p]));
+
+$("reports").innerHTML=data.map(r=>
+'<button class="report" data-id="'+r.id+'">'+
+'<b>@'+esc(map[r.reportado]?.username||"usuario")+'</b><br>'+
+'<span class="small muted">'+esc(r.categoria)+' · '+esc(r.estado)+
+'<br>'+esc(fmt(r.created_at))+'</span></button>'
+).join("");
+
+$("reports").querySelectorAll("[data-id]").forEach(b=>{
+b.onclick=()=>selectReport(data.find(r=>r.id===b.dataset.id),map);
+});
+}
+
+async function selectReport(r,map){
+selected=r;
+
+document.querySelectorAll(".report").forEach(b=>{
+b.classList.toggle("active",b.dataset.id===r.id);
+});
+
+const reporter=map[r.reportante];
+const reported=map[r.reportado];
+
+$("detail").innerHTML=
+'<h2>Detalle del reporte</h2>'+
+'<p><b>Reportante:</b> @'+esc(reporter?.username||"usuario")+'</p>'+
+'<p><b>Usuario reportado:</b> @'+esc(reported?.username||"usuario")+'</p>'+
+'<p><b>Categoría:</b> '+esc(r.categoria)+'</p>'+
+'<p><b>Descripción:</b> '+esc(r.descripcion||"Sin descripción")+'</p>'+
+'<p><b>Fecha:</b> '+esc(fmt(r.created_at))+'</p>'+
+'<button id="openConversation" '+(r.conversacion_id?"":"disabled")+'>'+
+(r.conversacion_id?"Ver conversación reportada":"Este reporte no tiene conversación asociada")+
+'</button>'+
+'<div class="small muted">La revisión es interna. No se envía aviso de acceso a los usuarios.</div>';
+
+$("openConversation").onclick=()=>openConversation(r);
+$("sanctionBox").classList.remove("hidden");
+$("sanctionMsg").textContent="";
+$("statusMsg").textContent="";
+$("reportStatus").value=r.estado||"pendiente";
+}
+
+async function openConversation(r){
+$("review").classList.remove("hidden");
+$("thread").textContent="Abriendo conversación…";
+
+const {data,error}=await db.rpc("social_admin_ver_reporte",{
+p_reporte:r.id
+});
+
+if(error){
+$("thread").textContent="No se pudo abrir la conversación: "+error.message;
+return;
+}
+
+const row=Array.isArray(data)?data[0]:data;
+const msgs=row?.mensajes||[];
+
+const ids=[...new Set(msgs.map(m=>m.emisor))];
+
+const {data:ps}=await db.from("social_perfiles")
+.select("user_id,username,nombre_visible")
+.in("user_id",ids);
+
+const names=Object.fromEntries((ps||[]).map(p=>[
+p.user_id,p.nombre_visible+" (@"+p.username+")"
+]));
+
+let html="";
+
+for(const m of msgs){
+let img="";
+
+if(m.imagen_path){
+const s=await db.storage.from("social-chat")
+.createSignedUrl(m.imagen_path,900);
+
+if(s.data?.signedUrl){
+img='<img src="'+esc(s.data.signedUrl)+'" alt="Imagen adjunta">';
+}
+}
+
+html+='<div class="bubble '+(m.emisor===r.reportante?"mine":"")+'">'+
+'<b>'+esc(names[m.emisor]||"Usuario")+'</b>'+
+'<div>'+esc(m.contenido||"").replace(/\n/g,"<br>")+'</div>'+
+img+
+'<small class="muted">'+esc(fmt(m.created_at))+'</small>'+
+'</div>';
+}
+
+$("thread").innerHTML=html||'<p class="muted">No hay mensajes en esta conversación.</p>';
+
+$("auditNote").textContent=
+"Acceso registrado en auditoría interna. Los usuarios no reciben notificación.";
+
+$("review").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+
+$("quick24").onclick=()=>{
+$("sanctionType").value="temporal";
+$("hours").value=24;
+$("hours").classList.remove("hidden");
+$("applySanction").click();
+};
+
+$("quick7").onclick=()=>{
+$("sanctionType").value="temporal";
+$("hours").value=168;
+$("hours").classList.remove("hidden");
+$("applySanction").click();
+};
+
+$("quickPermanent").onclick=()=>{
+$("sanctionType").value="permanente";
+$("hours").classList.add("hidden");
+$("applySanction").click();
+};
+
+$("removeSanction").onclick=async()=>{
+if(!selected)return;
+
+if(!confirm("¿Retirar la sanción de este usuario en Social?"))return;
+
+$("sanctionMsg").textContent="Retirando sanción…";
+
+const {error}=await db.rpc("social_admin_quitar_sancion",{
+p_usuario:selected.reportado
+});
+
+$("sanctionMsg").textContent=error
+?"No se pudo retirar: "+error.message
+:"Sanción retirada correctamente.";
+};
+
+$("saveReportStatus").onclick=async()=>{
+if(!selected)return;
+
+const estado=$("reportStatus").value;
+
+if(!confirm("¿Guardar el estado "+estado+" para este reporte?"))return;
+
+$("statusMsg").textContent="Guardando…";
+
+const {error}=await db.from("social_reportes")
+.update({
+estado,
+updated_at:new Date().toISOString()
+})
+.eq("id",selected.id);
+
+$("statusMsg").textContent=error
+?"No se pudo actualizar: "+error.message
+:"Estado del reporte actualizado.";
+
+if(!error){
+selected.estado=estado;
+await loadReports();
+}
+};
+
+$("sanctionType").onchange=()=>{
+$("hours").classList.toggle("hidden",$("sanctionType").value!=="temporal");
+};
+
+$("applySanction").onclick=async()=>{
+if(!selected)return;
+
+const tipo=$("sanctionType").value;
+const horas=tipo==="temporal"?Number($("hours").value):null;
+const motivo=$("reason").value.trim();
+
+if(tipo==="temporal"&&(!horas||horas<1||horas>8760)){
+$("sanctionMsg").textContent="Indicá entre 1 y 8760 horas.";
+return;
+}
+
+if(!confirm("¿Aplicar esta sanción únicamente a TIEN GAMES Social?"))return;
+
+const {error}=await db.rpc("social_admin_sancionar",{
+p_usuario:selected.reportado,
+p_tipo:tipo,
+p_horas:horas,
+p_motivo:motivo||"Incumplimiento de normas"
+});
+
+$("sanctionMsg").textContent=error
+?"No se pudo aplicar: "+error.message
+:"Sanción aplicada a TIEN GAMES Social. La cuenta principal sigue activa.";
+};
+
+(async()=>{
+const {data:{session}}=await db.auth.getSession();
+if(session)await enter();
+})();
+})();
+</script>
+</body>
+</html>
