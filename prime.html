@@ -95,7 +95,47 @@ La membresía se activa manualmente después de verificar el pago. No se realiza
 <script>
 
 let correoUsuario="",usuarioPrime=null;
+
 const estadoBox=document.getElementById("primeStatus");
+
+function mostrarEstadoPrime(texto,sub=null){
+  estadoBox.textContent=texto;
+
+  if(!sub)return;
+
+  const btn=document.createElement("button");
+  btn.type="button";
+  btn.textContent="CANCELAR SUSCRIPCIÓN";
+  btn.style.cssText="display:block;margin:12px auto 0;background:#a52d48;padding:11px 18px;border:0;border-radius:10px;color:white;font-weight:900;cursor:pointer";
+
+  btn.onclick=async()=>{
+    if(!confirm("¿Seguro que querés cancelar tu membresía "+sub.plan+"?"))return;
+
+    btn.disabled=true;
+    btn.textContent="CANCELANDO...";
+
+    try{
+      const {data,error}=await db.from("prime_suscripciones")
+        .update({estado:"cancelada"})
+        .eq("id",sub.id)
+        .eq("user_id",usuarioPrime.id)
+        .select("id")
+        .maybeSingle();
+
+      if(error)throw error;
+      if(!data)throw new Error("No se pudo confirmar la cancelación.");
+
+      mostrarEstadoPrime("La suscripción "+sub.plan+" fue cancelada.");
+    }catch(e){
+      alert("No se pudo cancelar: "+e.message);
+      btn.disabled=false;
+      btn.textContent="CANCELAR SUSCRIPCIÓN";
+    }
+  };
+
+  estadoBox.appendChild(btn);
+}
+
 
 (async()=>{
   const db=window.tgSupabase;
@@ -113,7 +153,7 @@ const estadoBox=document.getElementById("primeStatus");
     correoUsuario=usuarioPrime.email||"";
 
     const {data:subs,error:subError}=await db.from("prime_suscripciones")
-      .select("plan,estado,vence_en,created_at")
+      .select("id,plan,estado,vence_en,created_at")
       .eq("user_id",usuarioPrime.id)
       .order("created_at",{ascending:false})
       .limit(20);
@@ -126,9 +166,9 @@ const estadoBox=document.getElementById("primeStatus");
     const pending=(subs||[]).find(s=>s.estado==="pendiente");
 
     if(active){
-      estadoBox.textContent="💎 Tu membresía "+active.plan+" está activa.";
+      mostrarEstadoPrime("💎 Tu membresía "+active.plan+" está activa.",active);
     }else if(pending){
-      estadoBox.textContent="⏳ Tu solicitud "+pending.plan+" está pendiente de verificación.";
+      mostrarEstadoPrime("⏳ Tu solicitud "+pending.plan+" está pendiente de verificación.",pending);
     }else{
       estadoBox.textContent="No tenés membresías activas ni solicitudes pendientes.";
     }

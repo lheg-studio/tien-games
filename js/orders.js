@@ -19,6 +19,42 @@
   }[c]));
 
   let cart = [];
+  let primeDiscount = {plan:"",percent:0};
+
+  async function cargarDescuentoPrime(){
+    try{
+      const {data:{user}} = await db.auth.getUser();
+      if(!user)return;
+
+      const {data,error} = await db.from("prime_suscripciones")
+        .select("plan,estado,vence_en,created_at")
+        .eq("user_id",user.id)
+        .eq("estado","activa")
+        .order("created_at",{ascending:false})
+        .limit(10);
+
+      if(error)throw error;
+
+      const sub=(data||[]).find(x=>
+        !x.vence_en || new Date(x.vence_en)>new Date()
+      );
+
+      const porcentajes={
+        PRIME:3,
+        PRIME_PLUS:5,
+        PRIME_ELITE:7
+      };
+
+      if(sub && porcentajes[sub.plan]){
+        primeDiscount={
+          plan:sub.plan,
+          percent:porcentajes[sub.plan]
+        };
+      }
+    }catch(e){
+      console.warn("No se pudo verificar PRIME:",e);
+    }
+  }
   try {
     cart = JSON.parse(localStorage.getItem(STORAGE) || "[]");
   } catch {
@@ -159,10 +195,22 @@
       `).join("")
       : '<p class="muted">Tu carrito está vacío.</p>';
 
+    const subtotal=total();
+    const ahorro=Math.round(subtotal*primeDiscount.percent/100);
+    const final=subtotal-ahorro;
+
     totalBox.innerHTML = cart.length
       ? `
+        <div style="padding:8px 0;color:#aab8d8">
+          Subtotal: ${money(subtotal)}
+        </div>
+        ${primeDiscount.percent ? `
+          <div style="padding:8px 0;color:#66e6a7;font-weight:800">
+            💎 ${primeDiscount.plan} (${primeDiscount.percent}%):
+            -${money(ahorro)}
+          </div>` : ""}
         <div class="tg-cart-total">
-          <span>Total</span><span>${money(total())}</span>
+          <span>Total</span><span>${money(final)}</span>
         </div>
         <span class="muted">
           Unidades: ${units()} · Créditos al entregar: ${units() + 1}
@@ -277,7 +325,7 @@
       const message =
         "Hola TIEN GAMES, registré un pedido:\n" +
         cart.map(x => `• ${x.game} — ${x.name} × ${x.qty}`).join("\n") +
-        "\nTotal: " + money(data.total) +
+        "\nSubtotal: " + money(data.subtotal) +"\nDescuento PRIME: " + money(data.descuento_monto) +"\nTotal final: " + money(data.total) +
         "\nReferencia: " + data.pedido.id;
 
       cart = [];
@@ -380,6 +428,7 @@
   }
 
   render();
+  cargarDescuentoPrime().then(render);
   loadCatalog();
 })();
 
