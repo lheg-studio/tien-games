@@ -1,0 +1,277 @@
+/* ==========================================
+   TIEN GAMES — GLASS SIDEBAR V4
+   Diseño oscuro, cristal y azul neón
+   ========================================== */
+
+:root {
+  --tg-bg: #050816;
+  --tg-panel: rgba(13, 22, 48, .78);
+  --tg-panel-2: rgba(20, 34, 67, .72);
+  --tg-border: rgba(103, 166, 255, .22);
+  --tg-text: #eef5ff;
+  --tg-muted: #9db2d5;
+  --tg-accent: #2784ff;
+  --tg-cyan: #16d9f5;
+  --tg-shadow: 0 18px 50px rgba(0, 0, 0, .28);
+}
+
+html {
+  background: var(--tg-bg) !important;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 15% 0%, rgba(39,132,255,.18), transparent 38%),
+    radial-gradient(ellipse at 95% 90%, rgba(22,217,245,.10), transparent 35%),
+    var(--tg-bg) !important;
+  color: var(--tg-text) !important;
+  min-height: 100vh;
+}
+
+/* Panel principal */
+#dashboard {
+  color: var(--tg-text) !important;
+  background: transparent !important;
+}
+
+/* Tarjetas */
+#dashboard .card,
+#dashboard .panel,
+#dashboard section,
+#dashboard .admin-card {
+  background: var(--tg-panel) !important;
+  border: 1px solid var(--tg-border) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--tg-shadow) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  color: var(--tg-text) !important;
+}
+
+/* Sidebar */
+#dashboard > .admin-tabs {
+  background: rgba(8, 16, 36, .88) !important;
+  border: 1px solid var(--tg-border) !important;
+  border-radius: 22px !important;
+  padding: 14px !important;
+  box-shadow: var(--tg-shadow) !important;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+/* Botones de navegación */
+#dashboard .admin-tabs button,
+#dashboard .admin-tabs a {
+  border: 1px solid transparent !important;
+  border-radius: 13px !important;
+  color: var(--tg-muted) !important;
+  background: transparent !important;
+  transition: .22s ease !important;
+}
+
+#dashboard .admin-tabs button:hover,
+#dashboard .admin-tabs a:hover {
+  color: white !important;
+  background: rgba(39,132,255,.14) !important;
+  border-color: var(--tg-border) !important;
+  transform: translateX(3px);
+}
+
+#dashboard .admin-tabs button.active,
+#dashboard .admin-tabs button[aria-selected="true"] {
+  color: white !important;
+  background: linear-gradient(110deg, rgba(39,132,255,.30), rgba(22,217,245,.12)) !important;
+  border-color: rgba(22,217,245,.4) !important;
+  box-shadow: inset 3px 0 var(--tg-cyan), 0 5px 20px rgba(39,132,255,.12);
+}
+
+/* Encabezados */
+#dashboard h1,
+#dashboard h2,
+#dashboard h3,
+#dashboard h4 {
+  color: var(--tg-text) !important;
+  letter-spacing: -.3px;
+}
+
+/* Textos secundarios */
+#dashboard small,
+#dashboard label,
+#dashboard .muted {
+  color: var(--tg-muted);
+}
+
+/* Campos */
+#dashboard input,
+#dashboard select,
+#dashboard textarea {
+  color: var(--tg-text) !important;
+  background: rgba(4, 11, 27, .72) !important;
+  border: 1px solid var(--tg-border) !important;
+  border-radius: 12px !important;
+  outline: none;
+}
+
+#dashboard input:focus,
+#dashboard select:focus,
+#dashboard textarea:focus {
+  border-color: var(--tg-cyan) !important;
+  box-shadow: 0 0 0 3px rgba(22,217,245,.12) !important;
+}
+
+/* Botones generales */
+#dashboard button {
+  transition: .2s ease;
+}
+
+#dashboard button:not(.admin-tabs button) {
+  border-radius: 12px;
+}
+
+#dashboard button:hover {
+  filter: brightness(1.12);
+}
+
+/* Tablas */
+#dashboard table {
+  color: var(--tg-text) !important;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+#dashboard th {
+  color: #b9d7ff !important;
+  background: rgba(39,132,255,.12) !important;
+}
+
+#dashboard td {
+  border-color: rgba(103,166,255,.12) !important;
+}
+
+#dashboard tr:hover td {
+  background: rgba(39,132,255,.06);
+}
+
+/* Separadores */
+#dashboard hr {
+  border-color: var(--tg-border) !important;
+}
+
+/* Enlaces */
+#dashboard a {
+  color: #64caff;
+}
+
+/* Modales */
+#dashboard .modal,
+#dashboard dialog {
+  color: var(--tg-text);
+  background: rgba(8,16,36,.96) !important;
+  border: 1px solid var(--tg-border) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--tg-shadow);
+}
+
+/* Scroll */
+#dashboard * {
+  scrollbar-width: thin;
+  scrollbar-color: #2868a8 transparent;
+}
+
+#dashboard ::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+#dashboard ::-webkit-scrollbar-thumb {
+  background: rgba(39,132,255,.45);
+  border-radius: 20px;
+}
+
+/* Escritorio: sidebar lateral */
+@media (min-width: 900px) {
+  #dashboard {
+    display: grid !important;
+    grid-template-columns: 245px minmax(0, 1fr) !important;
+    gap: 22px !important;
+    align-items: start;
+    padding: 22px !important;
+  }
+
+  #dashboard > .admin-tabs {
+    grid-column: 1 !important;
+    grid-row: 1 / span 30 !important;
+    position: sticky;
+    top: 20px;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px;
+    min-height: calc(100vh - 40px);
+  }
+
+  #dashboard > *:not(.admin-tabs) {
+    grid-column: 2 !important;
+    min-width: 0;
+  }
+}
+
+/* Móviles: navegación inferior */
+@media (max-width: 899px) {
+  #dashboard {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px;
+    padding: 12px !important;
+    padding-bottom: 100px !important;
+  }
+
+  #dashboard > .admin-tabs {
+    position: fixed !important;
+    z-index: 9999;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-around;
+    align-items: center;
+    gap: 5px;
+    padding: 9px !important;
+    min-height: 65px;
+    overflow-x: auto;
+    border-radius: 18px !important;
+  }
+
+  #dashboard .admin-tabs button,
+  #dashboard .admin-tabs a {
+    flex: 1 0 auto;
+    text-align: center;
+    font-size: 11px;
+    padding: 10px 7px !important;
+    white-space: nowrap;
+  }
+
+  #dashboard > *:not(.admin-tabs) {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+/* Animaciones suaves */
+@media (prefers-reduced-motion: no-preference) {
+  #dashboard .card,
+  #dashboard .panel {
+    animation: tgAppear .35s ease both;
+  }
+
+  @keyframes tgAppear {
+    from {
+      opacity: 0;
+      transform: translateY(7px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
