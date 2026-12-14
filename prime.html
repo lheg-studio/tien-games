@@ -168,24 +168,20 @@ async function solicitarPrime(plan,btn){
       return;
     }
 
-    const {error}=await db.from("prime_suscripciones").insert({
+    const {data:solicitud,error}=await db.from("prime_suscripciones").insert({
       user_id:usuarioPrime.id,
       plan:plan,
       estado:"pendiente",
       metodo_pago:"WhatsApp"
-    });
+    }).select("id,plan,estado,created_at").single();
 
     if(error)throw error;
+    if(!solicitud?.id)throw new Error("Supabase no confirmó el registro.");
 
-    estadoBox.textContent="✅ Solicitud "+plan+" registrada correctamente. Ahora coordiná el pago por WhatsApp.";
+    estadoBox.textContent="✅ Solicitud "+solicitud.plan+" registrada correctamente.";
 
-    const mensaje="Hola TIEN GAMES. Ya registré una solicitud de "+plan+". Mi correo: "+correoUsuario+". Quiero coordinar el pago.";
-
-    window.open(
-      "https://wa.me/595986113175?text="+encodeURIComponent(mensaje),
-      "_blank",
-      "noopener"
-    );
+    const mensaje="Hola TIEN GAMES. Mi solicitud "+solicitud.plan+" ya quedó registrada. Mi correo: "+correoUsuario+". Quiero coordinar el pago.";
+    location.href="https://wa.me/595986113175?text="+encodeURIComponent(mensaje);
 
   }catch(e){
     console.error(e);
