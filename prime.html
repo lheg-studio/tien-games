@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TIEN PRIME | Membresías</title>
+<link rel="stylesheet" href="css/anuncios.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050c19;color:#fff;font-family:Arial,sans-serif}
+header{padding:20px;text-align:center;border-bottom:1px solid #164568;background:#09172b}
+header a{color:#42ceff;text-decoration:none;font-weight:900}
+main{max-width:1150px;margin:auto;padding:25px 16px}
+.hero{text-align:center;padding:35px 10px}
+.hero h1{font-size:38px;color:#42ceff;margin:0 0 12px}
+.hero p{color:#c2d2e6;line-height:1.6}
+.status{padding:14px;border:1px solid #17618c;border-radius:13px;background:#0d2039;margin:20px 0;text-align:center}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:18px}
+.plan{position:relative;padding:24px;border:1px solid #17618c;border-radius:20px;background:linear-gradient(145deg,#102744,#091324);box-shadow:0 0 20px #00aaff12}
+.plan.featured{border:2px solid #20c9ff;box-shadow:0 0 25px #00aaff25}
+.plan h2{color:#42ceff}
+.price{font-size:31px;font-weight:950;margin:15px 0}
+.price small{font-size:13px;color:#a9c4db}
+.plan ul{padding-left:20px;color:#d6e3f1;line-height:1.9;min-height:190px}
+.plan button{width:100%;padding:13px;border:0;border-radius:11px;background:linear-gradient(90deg,#078bd0,#16c8ed);color:white;font-weight:900;font-size:15px;cursor:pointer}
+.note{margin-top:25px;padding:17px;border:1px solid #294b6a;border-radius:15px;color:#b8c9db;line-height:1.6}
+footer{text-align:center;color:#8198b1;padding:25px}
+</style>
+</head>
+<body>
+<header><a href="index.html">← VOLVER A TIEN GAMES</a></header>
+<main>
+<section class="hero">
+<h1>💎 TIEN PRIME</h1>
+<p>Una experiencia más cómoda, beneficios especiales y menos interrupciones.<br>Elegí tu membresía y disfrutá TIEN GAMES.</p>
+</section>
+
+<div id="primeStatus" class="status">Consultando tu membresía...</div>
+
+<section class="plans">
+<article class="plan">
+<h2>PRIME</h2>
+<div class="price">G. 10.000 <small>/ 30 días</small></div>
+<ul>
+<li>Navegación sin anuncios</li>
+<li>3% de descuento en productos seleccionados</li>
+<li>1 cupón mensual</li>
+<li>1 giro adicional de ruleta</li>
+<li>Acceso anticipado a promociones</li>
+<li>Insignia PRIME</li>
+</ul>
+<button onclick="solicitarPrime('PRIME')">SOLICITAR PRIME</button>
+</article>
+
+<article class="plan featured">
+<h2>PRIME PLUS</h2>
+<div class="price">G. 20.000 <small>/ 30 días</small></div>
+<ul>
+<li>Todo lo incluido en PRIME</li>
+<li>5% de descuento en productos seleccionados</li>
+<li>2 cupones mensuales</li>
+<li>3 giros adicionales de ruleta</li>
+<li>Atención prioritaria</li>
+<li>Promociones exclusivas</li>
+<li>Insignia PLUS</li>
+</ul>
+<button onclick="solicitarPrime('PRIME_PLUS')">SOLICITAR PLUS</button>
+</article>
+
+<article class="plan">
+<h2>PRIME ELITE</h2>
+<div class="price">G. 35.000 <small>/ 30 días</small></div>
+<ul>
+<li>Todo lo incluido en PRIME PLUS</li>
+<li>7% de descuento en productos seleccionados</li>
+<li>3 cupones mensuales</li>
+<li>5 giros adicionales de ruleta</li>
+<li>Atención VIP</li>
+<li>Regalo mensual sujeto a disponibilidad</li>
+<li>Insignia ELITE</li>
+</ul>
+<button onclick="solicitarPrime('PRIME_ELITE')">SOLICITAR ELITE</button>
+</article>
+</section>
+
+<div class="note">
+<strong>📌 Información importante:</strong><br>
+La membresía se activa manualmente después de verificar el pago. No se realiza ningún cobro automático en esta página. Los descuentos aplican a productos seleccionados. Los cupones y giros adicionales se entregan manualmente mientras se implementa su automatización. Los regalos dependen de disponibilidad.
+</div>
+</main>
+<footer>TIEN GAMES · Membresías oficiales</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<script>
+let correoUsuario="";
+(async()=>{
+  const db=window.tgSupabase;
+  const box=document.getElementById("primeStatus");
+  if(!db){box.textContent="No se pudo conectar con la cuenta.";return;}
+  try{
+    const {data}=await db.auth.getUser();
+    const user=data?.user;
+    if(!user){
+      box.textContent="Iniciá sesión para consultar tu membresía. Podés solicitar información por WhatsApp.";
+      return;
+    }
+    correoUsuario=user.email||"";
+    const {data:subs,error}=await db.from("prime_suscripciones")
+      .select("plan,estado,vence_en")
+      .eq("user_id",user.id)
+      .eq("estado","activa")
+      .order("created_at",{ascending:false})
+      .limit(1);
+    if(error)throw error;
+    const active=(subs||[]).find(s=>!s.vence_en||new Date(s.vence_en)>new Date());
+    box.textContent=active
+      ?"💎 Tu membresía "+active.plan+" está activa"+(active.vence_en?" hasta "+new Date(active.vence_en).toLocaleDateString("es-PY"):"")+"."
+      :"Actualmente no tenés una membresía PRIME activa.";
+  }catch(e){
+    console.error(e);
+    box.textContent="No se pudo consultar tu membresía. Podés solicitar asistencia por WhatsApp.";
+  }
+})();
+
+function solicitarPrime(plan){
+  const mensaje="Hola TIEN GAMES. Quiero solicitar la membresía "+plan+". Mi correo de cuenta es: "+(correoUsuario||"Lo enviaré al asesor")+". Quiero conocer los pasos para realizar el pago.";
+  location.href="https://wa.me/595986113175?text="+encodeURIComponent(mensaje);
+}
+</script>
+</body>
+</html>
