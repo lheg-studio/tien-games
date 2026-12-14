@@ -1,76 +1,77 @@
-(function(){
-  "use strict";
-  var db=window.tgSupabase;
-  if(!db || /(^|\/)(admin|cuenta|login)(\.html)?$/i.test(location.pathname)) return;
+(async function(){
+  const db=window.tgSupabase;
+  if(!db)return;
 
-  function safeLink(value){
-    var v=String(value||"index.html").trim();
-    if(!v || /^(javascript|data|vbscript):/i.test(v)) return "index.html";
-    try{
-      var u=new URL(v,location.href);
-      if(u.origin!==location.origin) return "index.html";
-      return u.href;
-    }catch(e){ return "index.html"; }
+  try{
+    const session=await db.auth.getSession();
+    const user=session.data?.session?.user;
+
+    if(user){
+      const prime=await db.from("prime_suscripciones")
+        .select("id,vence_en")
+        .eq("user_id",user.id)
+        .eq("estado","activa")
+        .limit(1);
+
+      if(prime.data?.some(p=>!p.vence_en||new Date(p.vence_en)>new Date()))return;
+    }
+
+    const result=await db.from("anuncios_internos")
+      .select("titulo,descripcion,imagen_url,boton_texto,boton_url")
+      .eq("activo",true)
+      .order("orden",{ascending:true})
+      .limit(8);
+
+    if(result.error||!result.data?.length)return;
+
+    const main=document.querySelector("main");
+    if(!main)return;
+
+    const section=document.createElement("section");
+    section.className="tg-ads-wrap";
+    section.innerHTML='<div class="tg-ads-title">PROMOCIONES DE TIEN GAMES</div>';
+
+    const grid=document.createElement("div");
+    grid.className="tg-ads-grid";
+
+    result.data.forEach(a=>{
+      const card=document.createElement("article");
+      card.className="tg-ad-card";
+
+      if(a.imagen_url){
+        const img=document.createElement("img");
+        img.className="tg-ad-img";
+        img.src=a.imagen_url;
+        img.alt=a.titulo||"Promoción";
+        card.appendChild(img);
+      }
+
+      const copy=document.createElement("div");
+      copy.className="tg-ad-copy";
+
+      const title=document.createElement("h3");
+      title.textContent=a.titulo||"Promoción";
+
+      const desc=document.createElement("p");
+      desc.textContent=a.descripcion||"";
+
+      const link=document.createElement("a");
+      link.className="tg-ad-button";
+      link.textContent=a.boton_texto||"VER MÁS";
+
+      try{
+        const url=new URL(a.boton_url||"index.html",location.href);
+        link.href=url.origin===location.origin?url.href:"index.html";
+      }catch(e){link.href="index.html";}
+
+      copy.append(title,desc,link);
+      card.appendChild(copy);
+      grid.appendChild(card);
+    });
+
+    section.appendChild(grid);
+    main.prepend(section);
+  }catch(error){
+    console.error("Error anuncios TIEN:",error);
   }
-  function make(tag,cls,text){
-    var el=document.createElement(tag);
-    if(cls) el.className=cls;
-    if(text!==undefined) el.textContent=text;
-    return el;
-  }
-  async function primeActivo(){
-    var s=await db.auth.getSession();
-    var user=s.data&&s.data.session&&s.data.session.user;
-    if(!user) return false;
-    var r=await db.from("prime_suscripciones")
-      .select("estado,vence_en").eq("user_id",user.id).maybeSingle();
-    if(r.error || !r.data) return false; // Si no se puede comprobar, no ocultar promociones.
-    return r.data.estado==="activa" && r.data.vence_en && new Date(r.data.vence_en)>new Date();
-  }
-  function destino(){
-    var main=document.querySelector("main");
-    if(!main) return null;
-    var hero=main.querySelector(".hero");
-    if(hero && hero.parentNode) return {parent:hero.parentNode,after:hero};
-    return {parent:main,after:null};
-  }
-  async function cargar(){
-    try{
-      if(await primeActivo()) return;
-      var r=await db.from("anuncios_tien")
-        .select("id,titulo,descripcion,imagen_url,boton_texto,enlace,ubicacion,prioridad")
-        .eq("activo",true).order("prioridad",{ascending:true})
-        .order("creado_en",{ascending:false}).limit(8);
-      if(r.error || !r.data || !r.data.length) return;
-      var loc=/^(free-fire|blood-strike|pubg-mobile|roblox)\.html$/i.test(location.pathname.split("/").pop())?"juegos":"inicio";
-      var ads=r.data.filter(function(a){return a.ubicacion==="ambas"||a.ubicacion===loc;});
-      if(!ads.length) return;
-      var target=destino(); if(!target) return;
-      var wrap=make("section","tg-ads-wrap");
-      wrap.setAttribute("aria-label","Promociones de TIEN GAMES");
-      wrap.appendChild(make("div","tg-ads-title","PROMOCIONES DE TIEN GAMES"));
-      var grid=make("div","tg-ads-grid");
-      ads.forEach(function(a){
-        var card=make("article","tg-ad-card");
-        if(a.imagen_url){
-          var img=make("img","tg-ad-img");
-          img.src=safeLink(a.imagen_url); img.alt=a.titulo||"Promoción TIEN GAMES";
-          img.loading="lazy"; img.onerror=function(){img.remove();};
-          card.appendChild(img);
-        }
-        var copy=make("div","tg-ad-copy");
-        copy.appendChild(make("span","tg-ad-tag","OFERTA TIEN GAMES"));
-        copy.appendChild(make("h3","",a.titulo));
-        if(a.descripcion) copy.appendChild(make("p","",a.descripcion));
-        var link=make("a","tg-ad-button",a.boton_texto||"VER PROMOCIÓN");
-        link.href=safeLink(a.enlace); copy.appendChild(link);
-        card.appendChild(copy); grid.appendChild(card);
-      });
-      wrap.appendChild(grid);
-      if(target.after) target.after.insertAdjacentElement("afterend",wrap);
-      else target.parent.insertBefore(wrap,target.parent.firstChild);
-    }catch(e){console.warn("TIEN anuncios:",e);}
-  }
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",cargar,{once:true});
-  else cargar();
 })();
