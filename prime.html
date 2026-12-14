@@ -49,7 +49,7 @@ footer{text-align:center;color:#8198b1;padding:25px}
 <li>Acceso anticipado a promociones</li>
 <li>Insignia PRIME</li>
 </ul>
-<button onclick="solicitarPrime('PRIME')">SOLICITAR PRIME</button>
+<button onclick="solicitarPrime('PRIME',this)">SOLICITAR PRIME</button>
 </article>
 
 <article class="plan featured">
@@ -64,7 +64,7 @@ footer{text-align:center;color:#8198b1;padding:25px}
 <li>Promociones exclusivas</li>
 <li>Insignia PLUS</li>
 </ul>
-<button onclick="solicitarPrime('PRIME_PLUS')">SOLICITAR PLUS</button>
+<button onclick="solicitarPrime('PRIME_PLUS',this)">SOLICITAR PLUS</button>
 </article>
 
 <article class="plan">
@@ -79,7 +79,7 @@ footer{text-align:center;color:#8198b1;padding:25px}
 <li>Regalo mensual sujeto a disponibilidad</li>
 <li>Insignia ELITE</li>
 </ul>
-<button onclick="solicitarPrime('PRIME_ELITE')">SOLICITAR ELITE</button>
+<button onclick="solicitarPrime('PRIME_ELITE',this)">SOLICITAR ELITE</button>
 </article>
 </section>
 
@@ -93,39 +93,113 @@ La membresía se activa manualmente después de verificar el pago. No se realiza
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
 <script>
-let correoUsuario="";
+
+let correoUsuario="",usuarioPrime=null;
+const estadoBox=document.getElementById("primeStatus");
+
 (async()=>{
   const db=window.tgSupabase;
-  const box=document.getElementById("primeStatus");
-  if(!db){box.textContent="No se pudo conectar con la cuenta.";return;}
+  if(!db){estadoBox.textContent="No se pudo conectar con la cuenta.";return;}
   try{
-    const {data}=await db.auth.getUser();
-    const user=data?.user;
-    if(!user){
-      box.textContent="Iniciá sesión para consultar tu membresía. Podés solicitar información por WhatsApp.";
+    const {data,error}=await db.auth.getUser();
+    if(error)throw error;
+    usuarioPrime=data?.user||null;
+
+    if(!usuarioPrime){
+      estadoBox.innerHTML='Iniciá sesión para solicitar una membresía. <a style="color:#42ceff" href="cuenta.html?next=prime.html">Iniciar sesión</a>';
       return;
     }
-    correoUsuario=user.email||"";
-    const {data:subs,error}=await db.from("prime_suscripciones")
-      .select("plan,estado,vence_en")
-      .eq("user_id",user.id)
-      .eq("estado","activa")
+
+    correoUsuario=usuarioPrime.email||"";
+
+    const {data:subs,error:subError}=await db.from("prime_suscripciones")
+      .select("plan,estado,vence_en,created_at")
+      .eq("user_id",usuarioPrime.id)
       .order("created_at",{ascending:false})
-      .limit(1);
-    if(error)throw error;
-    const active=(subs||[]).find(s=>!s.vence_en||new Date(s.vence_en)>new Date());
-    box.textContent=active
-      ?"💎 Tu membresía "+active.plan+" está activa"+(active.vence_en?" hasta "+new Date(active.vence_en).toLocaleDateString("es-PY"):"")+"."
-      :"Actualmente no tenés una membresía PRIME activa.";
+      .limit(20);
+
+    if(subError)throw subError;
+
+    const active=(subs||[]).find(s=>
+      s.estado==="activa"&&(!s.vence_en||new Date(s.vence_en)>new Date())
+    );
+    const pending=(subs||[]).find(s=>s.estado==="pendiente");
+
+    if(active){
+      estadoBox.textContent="💎 Tu membresía "+active.plan+" está activa.";
+    }else if(pending){
+      estadoBox.textContent="⏳ Tu solicitud "+pending.plan+" está pendiente de verificación.";
+    }else{
+      estadoBox.textContent="No tenés membresías activas ni solicitudes pendientes.";
+    }
   }catch(e){
     console.error(e);
-    box.textContent="No se pudo consultar tu membresía. Podés solicitar asistencia por WhatsApp.";
+    estadoBox.textContent="Error consultando tu membresía: "+e.message;
   }
 })();
 
-function solicitarPrime(plan){
-  const mensaje="Hola TIEN GAMES. Quiero solicitar la membresía "+plan+". Mi correo de cuenta es: "+(correoUsuario||"Lo enviaré al asesor")+". Quiero conocer los pasos para realizar el pago.";
-  location.href="https://wa.me/595986113175?text="+encodeURIComponent(mensaje);
+async function solicitarPrime(plan,btn){
+  const db=window.tgSupabase;
+
+  if(!usuarioPrime){
+    alert("Primero iniciá sesión en TIEN GAMES.");
+    location.href="cuenta.html?next=prime.html";
+    return;
+  }
+
+  if(btn){
+    btn.disabled=true;
+    btn.textContent="REGISTRANDO...";
+  }
+
+  try{
+    const {data:existentes,error:consultaError}=await db
+      .from("prime_suscripciones")
+      .select("id,plan")
+      .eq("user_id",usuarioPrime.id)
+      .eq("estado","pendiente")
+      .limit(1);
+
+    if(consultaError)throw consultaError;
+
+    if(existentes?.length){
+      estadoBox.textContent="Ya tenés una solicitud pendiente: "+existentes[0].plan+".";
+      alert("Ya existe una solicitud pendiente.");
+      return;
+    }
+
+    const {error}=await db.from("prime_suscripciones").insert({
+      user_id:usuarioPrime.id,
+      plan:plan,
+      estado:"pendiente",
+      metodo_pago:"WhatsApp"
+    });
+
+    if(error)throw error;
+
+    estadoBox.textContent="✅ Solicitud "+plan+" registrada correctamente. Ahora coordiná el pago por WhatsApp.";
+
+    const mensaje="Hola TIEN GAMES. Ya registré una solicitud de "+plan+". Mi correo: "+correoUsuario+". Quiero coordinar el pago.";
+
+    window.open(
+      "https://wa.me/595986113175?text="+encodeURIComponent(mensaje),
+      "_blank",
+      "noopener"
+    );
+
+  }catch(e){
+    console.error(e);
+    alert("No se pudo registrar la solicitud: "+e.message);
+    estadoBox.textContent="No se pudo registrar. Intentá nuevamente.";
+  }finally{
+    if(btn){
+      btn.disabled=false;
+      btn.textContent="SOLICITAR "+(
+        plan==="PRIME_PLUS"?"PLUS":
+        plan==="PRIME_ELITE"?"ELITE":"PRIME"
+      );
+    }
+  }
 }
 </script>
 </body>
