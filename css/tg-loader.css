@@ -1,0 +1,79 @@
+#tg-loader,
+#groupLnSplash {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 999999 !important;
+  display: grid !important;
+  place-items: center !important;
+  background: radial-gradient(circle at center, #102b59 0%, #080d1d 48%, #030611 100%) !important;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .45s ease, visibility .45s ease;
+}
+
+#tg-loader.tg-loader-out,
+#groupLnSplash.tg-loader-out,
+#groupLnSplash.is-leaving {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.tg-loader-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 25px;
+}
+
+.tg-loader-ring {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  animation: tg-loader-rotate 1.5s linear infinite;
+}
+
+.tg-loader-ring span {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #19d9ff;
+  box-shadow: 0 0 12px #19d9ff;
+  left: 27px;
+  top: 0;
+  transform-origin: 4.5px 32px;
+}
+
+.tg-loader-ring span:nth-child(1) { transform: rotate(0deg); opacity: 1; }
+.tg-loader-ring span:nth-child(2) { transform: rotate(45deg); opacity: .9; }
+.tg-loader-ring span:nth-child(3) { transform: rotate(90deg); opacity: .8; }
+.tg-loader-ring span:nth-child(4) { transform: rotate(135deg); opacity: .7; }
+.tg-loader-ring span:nth-child(5) { transform: rotate(180deg); opacity: .6; }
+.tg-loader-ring span:nth-child(6) { transform: rotate(225deg); opacity: .5; }
+.tg-loader-ring span:nth-child(7) { transform: rotate(270deg); opacity: .4; }
+.tg-loader-ring span:nth-child(8) { transform: rotate(315deg); opacity: .3; }
+
+.tg-loader-brand {
+  color: white;
+  font: 950 19px system-ui, sans-serif;
+  letter-spacing: 3px;
+}
+
+.tg-loader-brand span {
+  color: #19d9ff;
+}
+
+.tg-loader-caption {
+  color: #91a9d3;
+  font: 11px system-ui, sans-serif;
+  letter-spacing: 2px;
+}
+
+@keyframes tg-loader-rotate {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tg-loader-ring { animation-duration: 5s; }
+}
