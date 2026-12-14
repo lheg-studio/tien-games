@@ -2,12 +2,24 @@
   const db=window.tgSupabase;
   if(!db)return;
 
-  const safeUrl=(value)=>{
-    try{
-      const u=new URL(value||"index.html",location.href);
-      return u.origin===location.origin?u.href:"index.html";
-    }catch(e){return "index.html";}
-  };
+  function crearAnuncio(grid,titulo,descripcion,boton,url){
+    const card=document.createElement("article");
+    card.className="tg-ad-card tg-ad-copy";
+
+    const h=document.createElement("h3");
+    h.textContent=titulo;
+
+    const p=document.createElement("p");
+    p.textContent=descripcion;
+
+    const a=document.createElement("a");
+    a.className="tg-ad-button";
+    a.textContent=boton;
+    a.href=url;
+
+    card.append(h,p,a);
+    grid.appendChild(card);
+  }
 
   try{
     const {data:sessionData}=await db.auth.getSession();
@@ -19,7 +31,10 @@
         .eq("user_id",user.id)
         .eq("estado","activa");
 
-      const active=(subs||[]).some(s=>!s.vence_en||new Date(s.vence_en)>new Date());
+      const active=(subs||[]).some(s=>
+        !s.vence_en||new Date(s.vence_en)>new Date()
+      );
+
       if(active)return;
     }
 
@@ -29,7 +44,7 @@
       .order("orden",{ascending:true})
       .limit(8);
 
-    if(error)console.warn("No se pudieron cargar los anuncios:",error);
+    if(error)console.warn("Anuncios:",error);
 
     const main=document.querySelector("main");
     if(!main)return;
@@ -39,8 +54,7 @@
 
     const heading=document.createElement("div");
     heading.className="tg-ads-title";
-    heading.textContent="📢 PROMOCIONES DE TIEN GAMES";
-    section.appendChild(heading);
+    heading.textContent="📢 PROMOCIONES TIEN GAMES";
 
     const grid=document.createElement("div");
     grid.className="tg-ads-grid";
@@ -52,7 +66,7 @@
       if(a.imagen_url){
         const img=document.createElement("img");
         img.className="tg-ad-img";
-        img.src=safeUrl(a.imagen_url);
+        img.src=a.imagen_url;
         img.alt=a.titulo||"Promoción";
         card.appendChild(img);
       }
@@ -60,90 +74,57 @@
       const copy=document.createElement("div");
       copy.className="tg-ad-copy";
 
-      const title=document.createElement("h3");
-      title.textContent=a.titulo||"Promoción";
+      const h=document.createElement("h3");
+      h.textContent=a.titulo||"Promoción";
 
-      const desc=document.createElement("p");
-      desc.textContent=a.descripcion||"";
+      const p=document.createElement("p");
+      p.textContent=a.descripcion||"";
 
       const link=document.createElement("a");
       link.className="tg-ad-button";
       link.textContent=a.boton_texto||"VER MÁS";
-      link.href=safeUrl(a.boton_url);
 
-      copy.append(title,desc,link);
+      try{
+        const u=new URL(a.boton_url||"index.html",location.href);
+        link.href=u.origin===location.origin?u.href:"index.html";
+      }catch(e){
+        link.href="index.html";
+      }
+
+      copy.append(h,p,link);
       card.appendChild(copy);
       grid.appendChild(card);
     });
 
-    if(!ads?.length){
-      const card=document.createElement("article");
-      card.className="tg-ad-card tg-ad-copy";
-      const title=document.createElement("h3");
-      title.textContent="Descubrí las novedades de TIEN GAMES";
-      const desc=document.createElement("p");
-      desc.textContent="Conocé las promociones y beneficios exclusivos.";
-      const link=document.createElement("a");
-      link.className="tg-ad-button";
-      link.href="prime.html";
-      link.textContent="CONOCER PRIME";
-      card.append(title,desc,link);
-      grid.appendChild(card);
-    }
+    // Promociones propias de TIEN GAMES
+    crearAnuncio(
+      grid,
+      "🎡 ¡COMPRÁ CRÉDITOS PARA LA RULETA!",
+      "Conseguí 5 créditos por G. 2.500 y probá tu suerte en la ruleta TIEN GAMES.",
+      "COMPRAR CRÉDITOS",
+      "cuenta.html"
+    );
 
-    section.appendChild(grid);
-    const promo=document.createElement("div");
-    promo.className="tg-prime-promo";
-    promo.innerHTML='<strong>💎 ¿Cansado de los anuncios?</strong> Con PRIME disfrutás TIEN GAMES sin anuncios. <a class="tg-prime-button" href="prime.html">VER PRIME</a>';
-    section.appendChild(promo);
+    crearAnuncio(
+      grid,
+      "🎮 RECARGÁ TUS JUEGOS",
+      "Encontrá paquetes y recargas para Free Fire, PUBG Mobile, Blood Strike y Roblox.",
+      "VER JUEGOS",
+      "index.html#juegos"
+    );
+
+    crearAnuncio(
+      grid,
+      "💎 DESCUBRÍ TIEN PRIME",
+      "Disfrutá una experiencia sin anuncios y conocé los beneficios de nuestras membresías.",
+      "CONOCER PRIME",
+      "prime.html"
+    );
+
+    section.append(heading,grid);
     main.prepend(section);
 
-    // Ventana publicitaria ocasional. Siempre se puede cerrar.
-    const allowedPages=["","index.html","free-fire.html","blood-strike.html","pubg-mobile.html","roblox.html"];
-    if(!allowedPages.includes(location.pathname.split("/").pop()))return;
-
-    let last=0;
-    try{last=Number(sessionStorage.getItem("tg_ad_last")||0);}catch(e){}
-    if(Date.now()-last<180000)return;
-
-    setTimeout(()=>{
-      if(document.hidden||document.querySelector("input:focus,textarea:focus"))return;
-      const overlay=document.createElement("div");
-      overlay.className="tg-ad-overlay";
-
-      const modal=document.createElement("div");
-      modal.className="tg-ad-modal";
-
-      const close=document.createElement("button");
-      close.className="tg-ad-close";
-      close.type="button";
-      close.textContent="×";
-      close.setAttribute("aria-label","Cerrar anuncio");
-
-      const title=document.createElement("h2");
-      title.textContent="💎 Conocé TIEN PRIME";
-
-      const desc=document.createElement("p");
-      desc.textContent="Navegá sin anuncios y descubrí beneficios exclusivos para miembros PRIME.";
-
-      const link=document.createElement("a");
-      link.className="tg-prime-button";
-      link.href="prime.html";
-      link.textContent="DESCUBRIR PRIME";
-
-      const dismiss=()=>{
-        overlay.remove();
-        try{sessionStorage.setItem("tg_ad_last",String(Date.now()));}catch(e){}
-      };
-
-      close.onclick=dismiss;
-      overlay.addEventListener("click",e=>{if(e.target===overlay)dismiss();});
-      modal.append(close,title,desc,link);
-      overlay.appendChild(modal);
-      document.body.appendChild(overlay);
-    },10000);
-
-  }catch(e){
-    console.error("Anuncios TIEN GAMES:",e);
+  }catch(error){
+    console.error("Error en anuncios TIEN:",error);
   }
 })();
