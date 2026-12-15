@@ -132,7 +132,7 @@ quitarPastilla();
 try{sessionStorage.setItem(K,String(Date.now()))}catch(e){}
 ocultar()
 }catch(e){
-error("No pudimos conectar con el servidor","Revisá tu conexión a internet e intentá de nuevo.","ERROR DE CONEXIÓN")}}
+error("SERVICIO TEMPORALMENTE NO DISPONIBLE","Estamos experimentando inconvenientes técnicos. Nuestro equipo está trabajando para restablecer el servicio. Intentá nuevamente en unos minutos.","SERVICIO NO DISPONIBLE")}}
 if(!reciente)crear();
 revisar();
 setInterval(revisar,5000);
