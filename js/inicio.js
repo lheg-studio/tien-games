@@ -114,10 +114,14 @@ try{
 var db=await cliente();
 if(!db)throw new Error("sin cliente");
 var r=await Promise.race([
-db.from("tienda_estado").select("activa,mensaje").eq("id",1).maybeSingle(),
+db.from("tienda_estado").select("activa,mensaje,simulacion_caida_hasta").eq("id",1).maybeSingle(),
 new Promise(function(_,no){setTimeout(function(){no(new Error("timeout"))},9000)})]);
 if(r.error)throw r.error;
 var d=r.data;
+if(d&&d.simulacion_caida_hasta&&new Date(d.simulacion_caida_hasta).getTime()>Date.now()){
+detenerMonitorActualizaciones();
+error("SUPABASE NO DISPONIBLE","No se pudo establecer conexión con los servicios de TIEN GAMES. Estamos trabajando para restablecer el servicio.","SIMULACIÓN DE CAÍDA · ERROR 503");
+return}
 if(d&&d.activa===false){
 if(await esAdmin(db)){pastilla();iniciarMonitorActualizaciones();ocultar();return}
 detenerMonitorActualizaciones();
@@ -131,5 +135,5 @@ ocultar()
 error("No pudimos conectar con el servidor","Revisá tu conexión a internet e intentá de nuevo.","ERROR DE CONEXIÓN")}}
 if(!reciente)crear();
 revisar();
-setInterval(revisar,30000);
+setInterval(revisar,5000);
 })();
