@@ -126,29 +126,114 @@ header{border-bottom-color:#2455a0}
 <script defer src="js/card-expand.js"></script>
 <link rel="stylesheet" href="css/premium.css?v=1">
 
-<link rel="stylesheet" href="css/tg-loader.css?v=1">
-<script defer src="js/tg-loader.js?v=1"></script>
 <link rel="stylesheet" href="css/anuncios.css?v=4">
+
+<style id="tg-holiday-polish">
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 85px;
+}
+body {
+  -webkit-font-smoothing: antialiased;
+}
+.tg-holiday-wrap {
+  max-width: 1150px;
+  margin: 17px auto 0;
+  padding: 0 20px;
+}
+.tg-holiday {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  overflow: hidden;
+  padding: 15px 20px;
+  border: 1px solid #c79b4b66;
+  border-radius: 16px;
+  background: linear-gradient(105deg,#182b37,#192b36 48%,#30233a);
+  box-shadow: 0 8px 28px #0003, inset 0 1px #ffffff0c;
+}
+.tg-holiday:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg,transparent 20%,#ffffff0b 48%,transparent 72%);
+  transform: translateX(-100%);
+  animation: tg-holiday-shine 8s ease-in-out infinite;
+  pointer-events: none;
+}
+.tg-holiday-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: center;
+  position: relative;
+}
+.tg-holiday-copy strong {
+  font-size: 1rem;
+  color: #ffe1a1;
+}
+.tg-holiday-copy span {
+  color: #e1e8ef;
+  font-size: .88rem;
+  line-height: 1.5;
+}
+.tg-holiday-spark {
+  position: relative;
+  color: #f4ce81;
+  font-size: 1.25rem;
+  animation: tg-holiday-twinkle 2.8s ease-in-out infinite;
+}
+.tg-holiday-spark--right {
+  animation-delay: 1.4s;
+}
+.game, .card, .dev-card, .cta, .button, .pack a {
+  transition-timing-function: cubic-bezier(.2,.7,.2,1);
+}
+@keyframes tg-holiday-shine {
+  0%,72% { transform: translateX(-110%); }
+  100% { transform: translateX(110%); }
+}
+@keyframes tg-holiday-twinkle {
+  0%,100% { opacity: .55; transform: scale(.9); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+@media(max-width:600px) {
+  .tg-holiday-wrap {
+    margin-top: 12px;
+    padding: 0 12px;
+  }
+  .tg-holiday {
+    padding: 13px 12px;
+    gap: 8px;
+    border-radius: 13px;
+  }
+  .tg-holiday-copy strong { font-size: .94rem; }
+  .tg-holiday-copy span { font-size: .78rem; }
+  .tg-holiday-spark { font-size: 1rem; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .tg-holiday:before, .tg-holiday-spark {
+    animation: none !important;
+  }
+}
+</style>
+
 </head><body>
 
-<div class="group-ln-splash" id="groupLnSplash" aria-label="Cargando">
-  <div class="group-ln-splash-inner">
-    <div class="group-ln-mark" aria-hidden="true">LN</div>
-    
-    <div class="group-ln-loading" aria-hidden="true"></div>
-    
-  </div>
-</div>
 <header><nav><a class="brand" translate="no" href="index.html">♛ TIEN <span>GAMES</span></a>
     <div class="navlinks"><a href="index.html#juegos">Juegos</a><a href="index.html#novedades">Novedades</a><a href="index.html#contacto">Contacto</a><a href="privacidad.html">Privacidad</a><a href="prime.html">💎 PRIME</a><a href="cuenta.html">Mi cuenta</a><a href="social.html">💬 TIEN SOCIAL</a></div></nav></header>
-<div class="tg-service-notice" role="status" aria-live="polite">
-  <div class="tg-service-notice__box">
-    <span class="tg-service-notice__icon" aria-hidden="true">⚠️</span>
-    <div>
-      <strong class="tg-service-notice__title">Aviso de servicio</strong>
-      <p class="tg-service-notice__text">Estamos teniendo algunos inconvenientes técnicos menores. Ya estamos trabajando para solucionarlos. Gracias por tu paciencia y comprensión.</p>
+
+<div class="tg-holiday-wrap">
+  <aside class="tg-holiday" role="status" aria-label="Saludo de fiestas">
+    <span class="tg-holiday-spark" aria-hidden="true">✦</span>
+    <div class="tg-holiday-copy">
+      <strong>¡Felices fiestas! 🎄</strong>
+      <span>Gracias por ser parte de TIEN GAMES. Te deseamos alegría, buenos momentos y muchas partidas.</span>
     </div>
-  </div>
+    <span class="tg-holiday-spark tg-holiday-spark--right" aria-hidden="true">✧</span>
+  </aside>
 </div>
 <main><section class="hero"><div><div class="kicker">Tu tienda digital</div><h1>RECARGA<br><span>JUEGA</span><br>DISFRUTA</h1><p>Encuentra recargas y productos digitales para tus videojuegos favoritos. Elige tu juego y consulta tu pedido por WhatsApp.</p><a class="cta" href="#juegos">⚡ VER LOS JUEGOS</a></div><img class="poster" src="assets/tien-games-poster.jpg" alt="Promociones de TIEN GAMES"></section>
 <section id="juegos"><div class="section-title"><h2>🎮 Elige tu juego</h2><p>Entra en cada apartado para ver sus paquetes y precios.</p></div><div class="games"><article class="game" style="--accent:#d94cff"><h3>FREE FIRE</h3><div class="sub">💎 Diamantes</div><p>Consulta los paquetes disponibles y realiza tu pedido desde la página de este juego.</p><a class="button" href="free-fire.html">VER PAQUETES →</a></article><article class="game" style="--accent:#ff4545"><h3>BLOOD STRIKE</h3><div class="sub">🪙 Oros</div><p>Consulta los paquetes disponibles y realiza tu pedido desde la página de este juego.</p><a class="button" href="blood-strike.html">VER PAQUETES →</a></article><article class="game" style="--accent:#ffd51e"><h3>PUBG MOBILE</h3><div class="sub">🪙 UC</div><p>Consulta los paquetes disponibles y realiza tu pedido desde la página de este juego.</p><a class="button" href="pubg-mobile.html">VER PAQUETES →</a></article><article class="game" style="--accent:#19cfff"><h3>ROBLOX</h3><div class="sub">💠 Robux / tarjetas digitales</div><p>Consulta los paquetes disponibles y realiza tu pedido desde la página de este juego.</p><a class="button" href="roblox.html">VER PAQUETES →</a></article></div></section>
@@ -178,16 +263,6 @@ header{border-bottom-color:#2455a0}
 })();
 </script>
 
-
-<script>
-(() => {
-  const splash = document.getElementById('groupLnSplash');
-  if (!splash) return;
-  const hideSplash = () => splash.classList.add('is-leaving');
-  window.setTimeout(hideSplash, 1850);
-  splash.addEventListener('click', hideSplash, { once: true });
-})();
-</script>
 
 <script src="js/hola.js"></script>
 <script src="js/novedades.js"></script>
