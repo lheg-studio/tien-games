@@ -234,8 +234,9 @@ var m=$("mailMsg"),email=$("mailEm").value.trim();
 $("mailGo").disabled=true;
 m.textContent="Enviando código por correo...";
 try{
-var r=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+var r=await db.functions.invoke("solicitar-recuperacion",{body:{email:email}});
 if(r.error)throw r.error;
+if(r.data&&r.data.ok===false)throw new Error(r.data.error||"No se pudo iniciar la recuperación.");
 $("rcEm").value=email;
 mailAbrir(false);
 recAbrir(true);
