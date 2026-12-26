@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificar cuenta | TIEN GAMES</title>
+<style>
+:root{color-scheme:dark;--bg:#050b18;--panel:#0b1528;--line:#203454;--blue:#16c8ff;--white:#f4f8ff;--muted:#91a5c3}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at top,#102b4b,#050b18 65%);font-family:Arial,sans-serif;color:var(--white)}
+.card{width:100%;max-width:430px;padding:30px 24px;background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 70px #0008}
+.logo{text-align:center;color:var(--blue);font-size:25px;font-weight:900;letter-spacing:2px}
+h1{text-align:center;font-size:25px;margin:28px 0 10px}
+p{text-align:center;color:var(--muted);line-height:1.6;font-size:14px}
+input{width:100%;margin:22px 0;padding:17px 10px;border:1px solid var(--line);border-radius:12px;background:#071020;color:white;text-align:center;font-size:30px;letter-spacing:12px;outline:none}
+input:focus{border-color:var(--blue)}
+button{width:100%;padding:15px;border:0;border-radius:12px;background:linear-gradient(100deg,#087dff,#10caff);color:#001326;font-weight:900;font-size:15px;cursor:pointer}
+button:disabled{opacity:.5}
+.secondary{margin-top:12px;background:#172943;color:#dceaff}
+#msg{min-height:24px;font-size:13px;text-align:center;margin-top:16px}
+</style>
+</head>
+<body>
+<main class="card">
+<div class="logo">TIEN GAMES</div>
+<h1>Verificá tu correo</h1>
+<p>Introducí el código de 6 dígitos que enviamos a tu dirección de correo electrónico.</p>
+<input id="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+<button id="confirmar">CONFIRMAR CÓDIGO</button>
+<button id="reenviar" class="secondary">REENVIAR CÓDIGO</button>
+<div id="msg" role="status"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<script>
+const db=window.tgSupabase;
+const email=new URLSearchParams(location.search).get("email")||sessionStorage.getItem("tg_email")||"";
+const codigo=document.getElementById("codigo");
+const msg=document.getElementById("msg");
+const confirmar=document.getElementById("confirmar");
+const reenviar=document.getElementById("reenviar");
+
+function mensaje(t,error=false){msg.textContent=t;msg.style.color=error?"#ff858f":"#54e6a2"}
+
+if(!db){mensaje("No se pudo conectar con el servicio.",true)}
+if(!email){mensaje("No encontramos el correo. Volvé al registro.",true)}
+
+codigo.addEventListener("input",()=>{codigo.value=codigo.value.replace(/\D/g,"").slice(0,6)});
+
+confirmar.addEventListener("click",async()=>{
+ const token=codigo.value.trim();
+ if(!email)return mensaje("Falta el correo electrónico.",true);
+ if(!/^\d{6}$/.test(token))return mensaje("Introducí los 6 dígitos.",true);
+ confirmar.disabled=true;
+ mensaje("Verificando código...");
+ try{
+  const {data,error}=await db.auth.verifyOtp({email,token,type:"signup"});
+  if(error)throw error;
+  if(!data.session)throw new Error("Código confirmado, pero no se recibió una sesión. Iniciá sesión.");
+  sessionStorage.removeItem("tg_email");
+  mensaje("Correo verificado. Redirigiendo...");
+  setTimeout(()=>location.href="cuenta.html",1000);
+ }catch(e){mensaje(e.message||"No se pudo verificar el código.",true)}
+ finally{confirmar.disabled=false}
+});
+
+reenviar.addEventListener("click",async()=>{
+ if(!email)return mensaje("Falta el correo electrónico.",true);
+ reenviar.disabled=true;
+ mensaje("Solicitando otro código...");
+ try{
+  const {error}=await db.auth.resend({type:"signup",email});
+  if(error)throw error;
+  mensaje("Código enviado. Revisá tu correo.");
+ }catch(e){mensaje(e.message||"No se pudo reenviar el código.",true)}
+ finally{reenviar.disabled=false}
+});
+</script>
+</body>
+</html>
