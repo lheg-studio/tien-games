@@ -63,11 +63,11 @@ button:disabled{opacity:.6}
 <button id="go" type="submit">Crear cuenta</button>
 </form>
 <p id="msg"></p>
-<p id="olv" class="hidden">¿Olvidaste tu contraseña? <a href="#" id="mailOpen">Recibir enlace por correo</a> · <a href="#" id="recOpen">Ya tengo mi código</a></p>
+<p id="olv" class="hidden">¿Olvidaste tu contraseña? <a href="#" id="mailOpen">Recibir código de 8 dígitos</a> · <a href="#" id="recOpen">Ya tengo mi código</a></p>
 
 <form id="recMail" class="hidden">
 <h2>Recuperar contraseña por correo</h2>
-<p class="aviso">Te enviaremos un enlace seguro para crear una contraseña nueva.</p>
+<p class="aviso">Te enviaremos un código de 8 dígitos a tu correo. Vence en 10 minutos.</p>
 <input id="mailEm" type="email" required placeholder="Tu correo electrónico" autocomplete="email">
 <button id="mailGo" type="submit">Enviar enlace de recuperación</button>
 <button id="mailNo" type="button" class="guest">Volver</button>
@@ -76,7 +76,7 @@ button:disabled{opacity:.6}
 <form id="rec" class="hidden">
 <h2>Recuperar mi cuenta</h2>
 <input id="rcEm" type="email" required placeholder="Tu correo" autocomplete="username">
-<input id="rcCo" type="text" required placeholder="Código de recuperación" autocomplete="one-time-code" autocapitalize="characters" maxlength="20">
+<input id="rcCo" type="text" required placeholder="Código de 8 dígitos" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{8}" maxlength="8">
 <input id="rcPw" type="password" minlength="8" required placeholder="Nueva contraseña (mínimo 8 caracteres)" autocomplete="new-password">
 <input id="rcPw2" type="password" minlength="8" required placeholder="Repetir nueva contraseña" autocomplete="new-password">
 <button id="rcGo" type="submit">Cambiar contraseña</button>
@@ -232,14 +232,16 @@ $("recMail").addEventListener("submit",async function(e){
 e.preventDefault();
 var m=$("mailMsg"),email=$("mailEm").value.trim();
 $("mailGo").disabled=true;
-m.textContent="Enviando...";
+m.textContent="Enviando código...";
 try{
-var destino=new URL("recuperar.html",location.href).href;
-var r=await db.auth.resetPasswordForEmail(email,{redirectTo:destino});
-if(r.error)throw r.error;
-m.textContent="Si el correo está registrado, recibirás un enlace para cambiar tu contraseña. Revisá también spam.";
+var r=await db.functions.invoke("solicitar-recuperacion",{body:{email:email}});
+if(r.error||!r.data||!r.data.ok)throw new Error("send_failed");
+$("rcEm").value=email;
+mailAbrir(false);
+recAbrir(true);
+$("rcMsg").textContent="Si el correo está registrado, recibirás un código de 8 dígitos. Revisá también spam.";
 }catch(err){
-m.textContent="No se pudo enviar el correo. Intentá nuevamente más tarde.";
+m.textContent="No se pudo enviar el código. Intentá nuevamente más tarde.";
 }
 $("mailGo").disabled=false;
 });

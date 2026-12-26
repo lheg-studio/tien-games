@@ -90,15 +90,14 @@ await cargar()}
 async function enviarCorreo(id,pn){
 var p=lista.filter(function(x){return x.id===id})[0];
 if(!p||!p.correo){pn.innerHTML='<small style="color:#ff8b8b">Esta cuenta no tiene un correo disponible.</small>';return}
-if(!confirm("¿Enviar un enlace de recuperación a "+p.correo+"?"))return;
-pn.innerHTML='<small>Enviando correo...</small>';
+if(!confirm("¿Enviar un código de recuperación de 8 dígitos a "+p.correo+"?"))return;
+pn.innerHTML='<small>Enviando código...</small>';
 try{
-var destino=new URL("recuperar.html",location.href).href;
-var r=await db.auth.resetPasswordForEmail(p.correo,{redirectTo:destino});
-if(r.error)throw r.error;
-pn.innerHTML='<small style="color:#19d9ff">Solicitud enviada. Si la cuenta existe, recibirá el enlace. Revisar también spam.</small>';
+var r=await db.functions.invoke("solicitar-recuperacion",{body:{email:p.correo}});
+if(r.error||!r.data||!r.data.ok)throw new Error("send_failed");
+pn.innerHTML='<small style="color:#19d9ff">Solicitud procesada. Si la cuenta es recuperable, recibirá un código de 8 dígitos válido por 10 minutos.</small>';
 }catch(e){
-pn.innerHTML='<small style="color:#ff8b8b">No se pudo enviar el correo. Revisá la configuración SMTP.</small>';
+pn.innerHTML='<small style="color:#ff8b8b">No se pudo enviar el código. Revisá los secretos de Gmail en Supabase.</small>';
 }
 }
 async function recuperar(id,pn){
