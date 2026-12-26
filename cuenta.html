@@ -179,7 +179,23 @@ if(mode==="up"){
 if(pw!==$("pw2").value){$("msg").textContent="Las contraseñas no coinciden.";$("go").disabled=false;return}
 var a=await crear(email,pw,$("nm").value.trim());
 $("go").disabled=false;
-if(a.error){var ya=/already|registered/i.test(a.error.message||"");if(ya)setMode("in");$("msg").textContent=ya?"Ese correo ya tiene una cuenta. Iniciá sesión.":/rate limit|over_email/i.test(a.error.message||"")?"Hay muchos registros ahora mismo. Esperá unos minutos e intentá de nuevo.":"No se pudo crear la cuenta. Revisá los datos o probá otra contraseña.";return}
+if(a.error){
+var err=String(a.error.message||"");
+if(/email not confirmed|email_not_confirmed/i.test(err)){
+var rr=await db.auth.resend({type:"signup",email:email});
+if(rr.error){
+$("msg").textContent="No se pudo enviar el código: "+rr.error.message;
+return;
+}
+try{sessionStorage.setItem("tg_email",email)}catch(e){}
+location.href="verificar.html?email="+encodeURIComponent(email);
+return;
+}
+var ya=/already|registered/i.test(err);
+if(ya)setMode("in");
+$("msg").textContent=ya?"Ese correo ya tiene una cuenta. Iniciá sesión.":/rate limit|over_email/i.test(err)?"Hay muchos registros ahora mismo. Esperá unos minutos e intentá de nuevo.":"No se pudo crear la cuenta. Revisá los datos o probá otra contraseña.";
+return;
+}
 if(a.data.user&&a.data.user.identities&&a.data.user.identities.length===0){setMode("in");$("msg").textContent="Ese correo ya tiene una cuenta. Iniciá sesión con tu contraseña.";return}try{localStorage.setItem("tg_cuenta","1")}catch(e){}if(a.data.session){showMe(a.data.user)}else{setMode("in");$("msg").textContent="Cuenta creada. Revisá tu correo para confirmarla y después iniciá sesión."}
 }else{
 var s=await db.auth.signInWithPassword({email:email,password:pw});
