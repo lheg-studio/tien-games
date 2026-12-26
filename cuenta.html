@@ -67,9 +67,9 @@ button:disabled{opacity:.6}
 
 <form id="recMail" class="hidden">
 <h2>Recuperar contraseña por correo</h2>
-<p class="aviso">Te enviaremos un código de 8 dígitos a tu correo. Vence en 10 minutos.</p>
+<p class="aviso">Supabase enviará un código de recuperación a tu correo. Usalo para crear una contraseña nueva.</p>
 <input id="mailEm" type="email" required placeholder="Tu correo electrónico" autocomplete="email">
-<button id="mailGo" type="submit">Enviar enlace de recuperación</button>
+<button id="mailGo" type="submit">Enviar código de recuperación</button>
 <button id="mailNo" type="button" class="guest">Volver</button>
 <p id="mailMsg"></p>
 </form>
@@ -232,10 +232,10 @@ $("recMail").addEventListener("submit",async function(e){
 e.preventDefault();
 var m=$("mailMsg"),email=$("mailEm").value.trim();
 $("mailGo").disabled=true;
-m.textContent="Enviando código...";
+m.textContent="Enviando código por correo...";
 try{
-var r=await db.functions.invoke("solicitar-recuperacion",{body:{email:email}});
-if(r.error||!r.data||!r.data.ok)throw new Error("send_failed");
+var r=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+if(r.error)throw r.error;
 $("rcEm").value=email;
 mailAbrir(false);
 recAbrir(true);
@@ -251,15 +251,20 @@ $("rec").addEventListener("submit",async function(e){
 e.preventDefault();
 var m=$("rcMsg"),em=$("rcEm").value.trim(),co=$("rcCo").value.trim(),p1=$("rcPw").value;
 if(p1!==$("rcPw2").value){m.textContent="Las contraseñas no coinciden.";return}
-$("rcGo").disabled=true;m.textContent="Verificando...";
-var r=await db.functions.invoke("recuperar-cuenta",{body:{email:em,codigo:co,password:p1}});
-var d=r.data;
+$("rcGo").disabled=true;m.textContent="Verificando código...";
+try{
+var v=await db.auth.verifyOtp({email:em,token:co,type:"recovery"});
+if(v.error)throw v.error;
+var u=await db.auth.updateUser({password:p1});
+if(u.error)throw u.error;
+m.textContent="Contraseña actualizada correctamente.";
 $("rcGo").disabled=false;
-if(r.error||!d||!d.ok){m.textContent=(d&&d.error)||"No se pudo cambiar la contraseña. Probá de nuevo.";return}
-var s=await db.auth.signInWithPassword({email:em,password:p1});
-if(s.error){recAbrir(false);setMode("in");$("msg").textContent="Contraseña cambiada. Ya podés iniciar sesión.";return}
-recAbrir(false);showMe(s.data.user)});
-
+setTimeout(function(){recAbrir(false);setMode("in");$("msg").textContent="Contraseña cambiada. Ya podés iniciar sesión."},900);
+}catch(err){
+$("rcGo").disabled=false;
+m.textContent="El código no es válido o venció. Solicitá uno nuevo e intentá otra vez.";
+}
+});
 $("del").onclick=function(){$("delbox").classList.remove("hidden");$("del").classList.add("hidden")};
 $("delNo").onclick=function(){$("delbox").classList.add("hidden");$("del").classList.remove("hidden");$("delMsg").textContent="";$("delTxt").value=""};
 $("delOk").onclick=async function(){
