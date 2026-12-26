@@ -45,7 +45,7 @@ var est=b?'<span class="b x">'+(p.ban_tipo==="permanente"?"BANEADA PERMANENTE":"
 var rev=sos?'<span class="b w">REVISAR CORREO</span>':"";
 var mot=b?'<small>Motivo: '+esc(p.ban_motivo||"-")+'</small>':"";
 var esAdm=admins.indexOf(p.id)>-1;
-var acc=yoMismo?'<small>Esta es tu cuenta.</small>':esAdm?'<small>Administrador: no se puede banear ni eliminar.</small>':'<div class="ac">'+(b?'<button type="button" class="un" data-a="des" data-id="'+id+'">Quitar ban</button>':'<button type="button" class="ba" data-a="ban" data-id="'+id+'">Banear</button>')+'<button type="button" class="co" data-a="rec" data-id="'+id+'">Código</button><button type="button" class="el" data-a="del" data-id="'+id+'">Eliminar</button></div>';
+var acc=yoMismo?'<small>Esta es tu cuenta.</small>':esAdm?'<small>Administrador: no se puede banear ni eliminar.</small>':'<div class="ac">'+(b?'<button type="button" class="un" data-a="des" data-id="'+id+'">Quitar ban</button>':'<button type="button" class="ba" data-a="ban" data-id="'+id+'">Banear</button>')+'<button type="button" class="co" data-a="rec" data-id="'+id+'">Código</button><button type="button" class="co" data-a="mail" data-id="'+id+'">Enviar correo</button><button type="button" class="el" data-a="del" data-id="'+id+'">Eliminar</button></div>';
 return '<div class="c'+(b?' bn':'')+'"><b>'+esc(p.nombre||"Sin nombre")+'</b><small>'+esc(p.correo||"")+'</small>'+ipLinea(p.id)+'<div class="bd">'+est+rev+(admins.indexOf(p.id)>-1?'<span class="b" style="background:#7c3aed">ADMIN</span>':"")+'</div>'+mot+acc+'<div class="pn"></div></div>'}
 function pintar(){
 var q=(ov.querySelector("#tgc-q").value||"").toLowerCase().trim();
@@ -66,6 +66,7 @@ else if(a==="no"){pn.innerHTML=""}
 else if(a==="ok"){confirmar(pn,id)}
 else if(a==="des"){desbanear(id,t)}
 else if(a==="rec"){recuperar(id,pn)}
+else if(a==="mail"){enviarCorreo(id,pn)}
 else if(a==="cp"){copiar(t)}
 else if(a==="del"){eliminar(id,pn)}}
 async function confirmar(pn,id){
@@ -85,6 +86,21 @@ t.disabled=true;
 var r=await db.from("perfiles").update({ban_tipo:null,ban_hasta:null,ban_motivo:null,ban_en:null}).eq("id",id).select("id");
 if(r.error||!r.data||!r.data.length){t.disabled=false;alert("No se pudo quitar el ban.");return}
 await cargar()}
+
+async function enviarCorreo(id,pn){
+var p=lista.filter(function(x){return x.id===id})[0];
+if(!p||!p.correo){pn.innerHTML='<small style="color:#ff8b8b">Esta cuenta no tiene un correo disponible.</small>';return}
+if(!confirm("¿Enviar un enlace de recuperación a "+p.correo+"?"))return;
+pn.innerHTML='<small>Enviando correo...</small>';
+try{
+var destino=new URL("recuperar.html",location.href).href;
+var r=await db.auth.resetPasswordForEmail(p.correo,{redirectTo:destino});
+if(r.error)throw r.error;
+pn.innerHTML='<small style="color:#19d9ff">Solicitud enviada. Si la cuenta existe, recibirá el enlace. Revisar también spam.</small>';
+}catch(e){
+pn.innerHTML='<small style="color:#ff8b8b">No se pudo enviar el correo. Revisá la configuración SMTP.</small>';
+}
+}
 async function recuperar(id,pn){
 if(!confirm("¿Generar un código de recuperación para "+nombreDe(id)+"? Verificá antes que sea la persona correcta."))return;
 pn.innerHTML='<small>Generando...</small>';

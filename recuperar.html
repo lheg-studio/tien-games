@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08091b">
+<title>Recuperar contraseña | TIEN GAMES</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;background:radial-gradient(70% 40% at 50% 0%,#123d86,transparent 70%),#050a1c;color:white;font-family:system-ui,Arial}
+.box{width:min(100%,440px);padding:25px;border-radius:22px;background:#0f1737;border:1px solid #19d9ff55;box-shadow:0 15px 60px #0008}
+h1{margin-top:0;color:#19d9ff}
+p{color:#aab5d1}
+input,button{width:100%;padding:14px;margin:7px 0;border-radius:12px;font:inherit}
+input{background:#090e20;color:white;border:1px solid #34436d}
+button{border:0;background:linear-gradient(100deg,#19d9ff,#1f6bff);color:white;font-weight:800}
+#msg{min-height:25px}
+.hidden{display:none}
+a{color:#19d9ff}
+</style>
+</head>
+<body>
+<main class="box">
+<h1>TIEN GAMES</h1>
+<h2>Nueva contraseña</h2>
+<p>Ingresá tu nueva contraseña para recuperar el acceso a tu cuenta.</p>
+<form id="form" class="hidden">
+<input id="pw" type="password" minlength="8" required placeholder="Nueva contraseña">
+<input id="pw2" type="password" minlength="8" required placeholder="Repetir contraseña">
+<button id="go" type="submit">Guardar contraseña</button>
+</form>
+<p id="msg">Verificando el enlace...</p>
+<p><a href="cuenta.html">Volver a Mi cuenta</a></p>
+</main>
+<script>
+(function(){
+const db=window.tgSupabase;
+const $=id=>document.getElementById(id);
+let recovery=false;
+
+if(!db){$("msg").textContent="No se pudo conectar con TIEN GAMES.";return;}
+
+function mostrar(){
+recovery=true;
+$("form").classList.remove("hidden");
+$("msg").textContent="Enlace verificado. Ya podés crear tu nueva contraseña.";
+}
+
+db.auth.onAuthStateChange(function(event,session){
+if(event==="PASSWORD_RECOVERY"){
+mostrar();
+}
+});
+
+(async function(){
+const url=new URL(location.href);
+const hash=new URLSearchParams(location.hash.slice(1));
+const tipo=hash.get("type");
+const code=url.searchParams.get("code");
+
+if(tipo==="recovery"){
+const r=await db.auth.getSession();
+if(r.data&&r.data.session){mostrar();return;}
+}
+
+if(code){
+try{
+const r=await db.auth.exchangeCodeForSession(code);
+if(!r.error){mostrar();return;}
+}catch(e){}
+}
+
+const s=await db.auth.getSession();
+if(!recovery&&s.data&&s.data.session){
+$("msg").textContent="Abrí esta página desde el enlace de recuperación recibido por correo.";
+return;
+}
+
+setTimeout(function(){
+if(!recovery){
+$("msg").textContent="El enlace no es válido o venció. Solicitá uno nuevo desde Mi cuenta.";
+}
+},1800);
+})();
+
+$("form").addEventListener("submit",async function(e){
+e.preventDefault();
+const p=$("pw").value;
+if(p.length<8){$("msg").textContent="Usá al menos 8 caracteres.";return;}
+if(p!==$("pw2").value){$("msg").textContent="Las contraseñas no coinciden.";return;}
+$("go").disabled=true;
+$("msg").textContent="Guardando...";
+const r=await db.auth.updateUser({password:p});
+$("go").disabled=false;
+if(r.error){
+$("msg").textContent="No se pudo cambiar la contraseña. Puede que el enlace haya vencido.";
+return;
+}
+$("form").classList.add("hidden");
+$("msg").textContent="¡Contraseña actualizada! Ya podés iniciar sesión.";
+await db.auth.signOut();
+});
+})();
+</script>
+</body>
+</html>

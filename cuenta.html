@@ -63,7 +63,16 @@ button:disabled{opacity:.6}
 <button id="go" type="submit">Crear cuenta</button>
 </form>
 <p id="msg"></p>
-<p id="olv" class="hidden">¿Olvidaste tu contraseña? <a href="https://wa.me/595986113175?text=Hola%20TIEN%20GAMES%2C%20olvid%C3%A9%20mi%20contrase%C3%B1a%20de%20mi%20cuenta.%20%C2%BFMe%20ayudan%20a%20recuperarla%3F" target="_blank" rel="noopener">Escribinos por WhatsApp</a> · <a href="#" id="recOpen">Ya tengo mi código</a></p>
+<p id="olv" class="hidden">¿Olvidaste tu contraseña? <a href="#" id="mailOpen">Recibir enlace por correo</a> · <a href="#" id="recOpen">Ya tengo mi código</a></p>
+
+<form id="recMail" class="hidden">
+<h2>Recuperar contraseña por correo</h2>
+<p class="aviso">Te enviaremos un enlace seguro para crear una contraseña nueva.</p>
+<input id="mailEm" type="email" required placeholder="Tu correo electrónico" autocomplete="email">
+<button id="mailGo" type="submit">Enviar enlace de recuperación</button>
+<button id="mailNo" type="button" class="guest">Volver</button>
+<p id="mailMsg"></p>
+</form>
 <form id="rec" class="hidden">
 <h2>Recuperar mi cuenta</h2>
 <input id="rcEm" type="email" required placeholder="Tu correo" autocomplete="username">
@@ -133,6 +142,16 @@ var r=await db.from("perfiles").select("ban_tipo,ban_hasta,ban_motivo").eq("id",
 if(!r.error&&!r.data){eliminadaSesion(user);return}
 if(r.data&&banActivo(r.data)){mostrarBan(r.data,user);return}
 bienvenida(user);vivo(user)}
+
+function mailAbrir(v){
+document.querySelector(".tabs").classList.toggle("hidden",v);
+$("f").classList.toggle("hidden",v);
+$("olv").classList.toggle("hidden",v);
+$("rec").classList.add("hidden");
+$("recMail").classList.toggle("hidden",!v);
+$("mailMsg").textContent="";
+$("msg").textContent="";
+}
 function recAbrir(v){
 document.querySelector(".tabs").classList.toggle("hidden",v);
 $("f").classList.toggle("hidden",v);
@@ -206,6 +225,25 @@ showMe(s.data.user)}
 $("out").onclick=async function(){await db.auth.signOut();location.reload()};
 $("goneNew").onclick=function(){$("gone").classList.add("hidden");$("auth").classList.remove("hidden");setMode("up")};
 $("recOpen").onclick=function(e){e.preventDefault();recAbrir(true)};
+
+$("mailOpen").onclick=function(e){e.preventDefault();mailAbrir(true)};
+$("mailNo").onclick=function(){mailAbrir(false);setMode("in")};
+$("recMail").addEventListener("submit",async function(e){
+e.preventDefault();
+var m=$("mailMsg"),email=$("mailEm").value.trim();
+$("mailGo").disabled=true;
+m.textContent="Enviando...";
+try{
+var destino=new URL("recuperar.html",location.href).href;
+var r=await db.auth.resetPasswordForEmail(email,{redirectTo:destino});
+if(r.error)throw r.error;
+m.textContent="Si el correo está registrado, recibirás un enlace para cambiar tu contraseña. Revisá también spam.";
+}catch(err){
+m.textContent="No se pudo enviar el correo. Intentá nuevamente más tarde.";
+}
+$("mailGo").disabled=false;
+});
+
 $("rcNo").onclick=function(){recAbrir(false);setMode("in")};
 $("rec").addEventListener("submit",async function(e){
 e.preventDefault();
